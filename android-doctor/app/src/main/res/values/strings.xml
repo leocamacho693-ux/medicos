@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Médico al Día - Doctor</string>
+    <string name="server_url_pref">server_url</string>
+    <string name="default_server_url">https://validation-cameras-maintenance-independence.trycloudflare.com/doctor-login</string>
+    <string name="connection_error">No se pudo conectar al servidor médico.</string>
+    <string name="retry">Reintentar</string>
+    <string name="configure_server">Configurar Servidor</string>
+</resources>

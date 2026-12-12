@@ -1,0 +1,15 @@
+node_modules
+backend/node_modules
+frontend/node_modules
+frontend/.next
+backend/dist
+backend/uploads
+android-doctor
+cloudflared.exe
+*.apk
+Gemini_Generated_Image_*.jpg
+.env
+.env.local
+backend/.env
+frontend/.env.local
+.git

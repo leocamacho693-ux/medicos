@@ -1,0 +1,316 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  DOCTOR
+  PATIENT
+  RECEPTIONIST
+}
+
+enum AppointmentStatus {
+  PENDING
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+
+enum AppointmentType {
+  IN_PERSON
+  TELEMEDICINE
+}
+
+enum StudyType {
+  XRAY
+  CT_SCAN
+  MRI
+  ULTRASOUND
+  LABORATORY
+  CARDIOLOGY
+  PATHOLOGY
+  OTHER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  BANK_TRANSFER
+  INSURANCE
+  DIGITAL_WALLET
+}
+
+model User {
+  id              String          @id @default(uuid())
+  email           String          @unique
+  passwordHash    String
+  firstName       String
+  lastName        String
+  role            Role            @default(PATIENT)
+  avatarUrl       String?
+  isActive        Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  doctorProfile   DoctorProfile?
+  patientProfile  PatientProfile?
+
+  @@map("users")
+}
+
+model DoctorProfile {
+  id                 String           @id @default(uuid())
+  userId             String           @unique
+  user               User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  licenseNumber      String           @unique
+  specialty          String
+  phone              String?
+  bio                String?
+  consultationFee    Decimal          @default(0.0) @db.Decimal(10, 2)
+  signatureUrl       String?
+  stampUrl           String?
+  digitalSealHash    String?
+
+  appointments       Appointment[]
+  medicalRecords     MedicalRecord[]
+  prescriptions      Prescription[]
+  medicalRests       MedicalRest[]
+  medicalReports     MedicalReport[]
+  studiesReviewed    MedicalStudy[]
+  invoices           Invoice[]
+
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+
+  @@map("doctor_profiles")
+}
+
+model PatientProfile {
+  id                   String           @id @default(uuid())
+  userId               String           @unique
+  user                 User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  identificationNumber String           @unique
+  dateOfBirth          DateTime
+  gender               String
+  bloodType            String?
+  phone                String?
+  emergencyContact     String?
+  emergencyPhone       String?
+  address              String?
+  allergies            String?
+  chronicConditions    String?
+  currentMedications   String?
+
+  appointments         Appointment[]
+  medicalRecords       MedicalRecord[]
+  prescriptions        Prescription[]
+  medicalRests         MedicalRest[]
+  medicalReports       MedicalReport[]
+  studies              MedicalStudy[]
+  invoices             Invoice[]
+
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  @@map("patient_profiles")
+}
+
+model Appointment {
+  id              String            @id @default(uuid())
+  doctorId        String
+  doctor          DoctorProfile     @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  patientId       String
+  patient         PatientProfile    @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  dateTime        DateTime
+  durationMinutes Int               @default(30)
+  status          AppointmentStatus @default(PENDING)
+  type            AppointmentType   @default(IN_PERSON)
+  reason          String
+  meetingUrl      String?
+  notes           String?
+
+  medicalRecord   MedicalRecord?
+  invoice         Invoice?
+
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@map("appointments")
+}
+
+model MedicalRecord {
+  id                String          @id @default(uuid())
+  appointmentId     String?         @unique
+  appointment       Appointment?    @relation(fields: [appointmentId], references: [id])
+  doctorId          String
+  doctor            DoctorProfile   @relation(fields: [doctorId], references: [id])
+  patientId         String
+  patient           PatientProfile  @relation(fields: [patientId], references: [id])
+
+  consultationDate  DateTime        @default(now())
+  chiefComplaint    String
+  anamnesis         String
+  physicalExam      String?
+  vitalSigns        Json?           // { bloodPressure, heartRate, temperature, respiratoryRate, weight, height, bmi, oxygenSaturation }
+  diagnosis         String
+  diagnosisCodeICD  String?
+  treatmentPlan     String
+  evolutionNotes    String?
+
+  prescriptions     Prescription[]
+  medicalRests      MedicalRest[]
+  medicalReports    MedicalReport[]
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@map("medical_records")
+}
+
+model Prescription {
+  id                String             @id @default(uuid())
+  medicalRecordId   String?
+  medicalRecord     MedicalRecord?     @relation(fields: [medicalRecordId], references: [id])
+  doctorId          String
+  doctor            DoctorProfile      @relation(fields: [doctorId], references: [id])
+  patientId         String
+  patient           PatientProfile     @relation(fields: [patientId], references: [id])
+
+  code              String             @unique
+  generalNotes      String?
+  validUntil        DateTime
+  verificationHash  String             @unique
+
+  items             PrescriptionItem[]
+
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@map("prescriptions")
+}
+
+model PrescriptionItem {
+  id              String        @id @default(uuid())
+  prescriptionId  String
+  prescription    Prescription  @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+  medicationName  String
+  dosage          String
+  frequency       String
+  duration        String
+  instructions    String?
+
+  @@map("prescription_items")
+}
+
+model MedicalRest {
+  id                String          @id @default(uuid())
+  medicalRecordId   String?
+  medicalRecord     MedicalRecord?  @relation(fields: [medicalRecordId], references: [id])
+  doctorId          String
+  doctor            DoctorProfile   @relation(fields: [doctorId], references: [id])
+  patientId         String
+  patient           PatientProfile  @relation(fields: [patientId], references: [id])
+
+  certificateCode   String          @unique
+  startDate         DateTime
+  endDate           DateTime
+  daysCount         Int
+  diagnosis         String
+  diagnosisCodeICD  String?
+  medicalReason     String
+  workRestrictions  String?
+  verificationHash  String          @unique
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@map("medical_rests")
+}
+
+model MedicalReport {
+  id                String          @id @default(uuid())
+  medicalRecordId   String?
+  medicalRecord     MedicalRecord?  @relation(fields: [medicalRecordId], references: [id])
+  doctorId          String
+  doctor            DoctorProfile   @relation(fields: [doctorId], references: [id])
+  patientId         String
+  patient           PatientProfile  @relation(fields: [patientId], references: [id])
+
+  reportCode        String          @unique
+  title             String
+  clinicalSummary   String
+  diagnosticDetails String
+  proceduresDone    String?
+  prognosis         String?
+  recommendations   String
+  verificationHash  String          @unique
+
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  @@map("medical_reports")
+}
+
+model MedicalStudy {
+  id              String        @id @default(uuid())
+  patientId       String
+  patient         PatientProfile @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId        String?
+  doctor          DoctorProfile? @relation(fields: [doctorId], references: [id])
+
+  title           String
+  studyType       StudyType
+  studyDate       DateTime
+  facilityName    String?
+  fileUrl         String
+  thumbnailUrl    String?
+  fileName        String
+  fileSize        Int
+  mimeType        String
+  dicomMetadata   Json?         // { seriesInstanceUID, modality, sliceThickness, patientOrientation, kvp, windowWidth, windowCenter }
+  radiologistNotes String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("medical_studies")
+}
+
+model Invoice {
+  id              String          @id @default(uuid())
+  invoiceNumber   String          @unique
+  patientId       String
+  patient         PatientProfile  @relation(fields: [patientId], references: [id])
+  doctorId        String
+  doctor          DoctorProfile   @relation(fields: [doctorId], references: [id])
+  appointmentId   String?         @unique
+  appointment     Appointment?    @relation(fields: [appointmentId], references: [id])
+
+  subtotal        Decimal         @db.Decimal(10, 2)
+  tax             Decimal         @default(0.0) @db.Decimal(10, 2)
+  totalAmount     Decimal         @db.Decimal(10, 2)
+  currency        String          @default("USD")
+  status          PaymentStatus   @default(PENDING)
+  paymentMethod   PaymentMethod?
+  transactionId   String?
+  concept         String
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@map("invoices")
+}

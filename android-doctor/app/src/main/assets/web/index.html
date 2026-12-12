@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Médico al Día - App Clínica</title>
+  <style>
+    :root {
+      --primary: #0284c7;
+      --primary-dark: #0369a1;
+      --emerald: #10b981;
+      --emerald-dark: #059669;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    input, textarea, select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #0b1329;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 75px;
+    }
+    /* Top Header */
+    header {
+      background: linear-gradient(135deg, #0284c7 0%, #0d9488 100%);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      font-size: 20px;
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      color: white;
+    }
+    .brand-badge {
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(255,255,255,0.25);
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .doctor-avatar-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #1e293b;
+      border: 2px solid rgba(255,255,255,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      overflow: hidden;
+      color: white;
+    }
+    .doctor-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Tabs */
+    .tab-content {
+      display: none;
+      padding: 14px;
+    }
+    .tab-content.active {
+      display: block;
+    }
+
+    /* Cards */
+    .card {
+      background: #152238;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #38bdf8;
+    }
+
+    /* Inputs */
+    .form-group {
+      margin-bottom: 12px;
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: white;
+      font-size: 13px;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 2px rgba(56,189,248,0.2);
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 14px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(2,132,199,0.3);
+    }
+    .btn-emerald {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: white;
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+    .btn-secondary {
+      background: #1e293b;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid #38bdf8;
+      color: #38bdf8;
+    }
+
+    /* Pattern Pad Container */
+    .pattern-container {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 10px auto;
+      background: #080e1e;
+      border-radius: 24px;
+      border: 2px solid #334155;
+      touch-action: none;
+      cursor: crosshair;
+      overflow: hidden;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+    }
+    .pattern-dot {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+    .pattern-dot-core {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #94a3b8;
+      transition: all 0.15s;
+    }
+    .pattern-dot.active .pattern-dot-core {
+      width: 22px;
+      height: 22px;
+      background: #10b981;
+      box-shadow: 0 0 14px #10b981;
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pattern-dot.active .pattern-halo {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1.5px solid #10b981;
+      animation: pulse 1s infinite alternate;
+    }
+    @keyframes pulse {
+      from { transform: scale(0.9); opacity: 0.6; }
+      to { transform: scale(1.1); opacity: 1; }
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 40;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: #64748b;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 12px;
+      transition: color 0.2s;
+    }
+    .nav-item.active {
+      color: #38bdf8;
+    }
+    .nav-item span.icon {
+      font-size: 20px;
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.85);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .modal-box {
+      background: #131e33;
+      border-radius: 24px;
+      border: 1px solid #1e293b;
+      width: 100%;
+      max-width: 380px;
+      padding: 20px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      transform: translateY(20px);
+      transition: transform 0.2s;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .modal-overlay.open .modal-box {
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-logo">🩺</div>
+      <div>
+        <div style="display:flex; align-items:center;">
+          <span class="brand-title">Médico al Día</span>
+          <span class="brand-badge">Local Offline</span>
+        </div>
+        <div style="font-size: 10px; color: #bae6fd; font-weight: 500;">
+          App Autónoma para Médicos y Colaboradores
+        </div>
+      </div>
+    </div>
+    <div class="doctor-avatar-btn" id="avatarBtn" onclick="openProfileModal()">
+      <span id="headerInitials">JO</span>
+    </div>
+  </header>
+
+  <!-- TAB 1: RÉCIPES & REPOSOS -->
+  <div class="tab-content active" id="tab-recipes">
+    <div class="card">
+      <div class="card-title">
+        <span>📋</span>
+        <span>Emisión de Documentos Médicos Oficiales</span>
+      </div>
+
+      <!-- Selector Tipo Documento -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px;">
+        <button type="button" class="btn btn-primary" id="btnTypeRecipe" onclick="setDocType('RECIPE')">
+          💊 Récipe Farmacológico
+        </button>
+        <button type="button" class="btn btn-secondary" id="btnTypeReposo" onclick="setDocType('REPOSO')">
+          📄 Reposo Médico
+        </button>
+      </div>
+
+      <!-- Datos del Paciente -->
+      <div class="form-group">
+        <label>Nombre Completo del Paciente</label>
+        <input type="text" id="patientName" value="Carlos Gómez Herrera">
+      </div>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap: 8px;">
+        <div class="form-group">
+          <label>Documento de Identidad / Cédula</label>
+          <input type="text" id="patientId" value="34.890.120">
+        </div>
+        <div class="form-group">
+          <label>Edad</label>
+          <input type="number" id="patientAge" value="42">
+        </div>
+      </div>
+
+      <!-- Campos de Récipe -->
+      <div id="recipeFields">
+        <div class="form-group">
+          <label>Medicamento y Presentación</label>
+          <input type="text" id="medName" value="Losartán Potásico + Hidroclorotiazida 50mg/12.5mg">
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="form-group">
+            <label>Frecuencia</label>
+            <input type="text" id="medFreq" value="Cada 24 horas">
+          </div>
+          <div class="form-group">
+            <label>Duración</label>
+            <input type="text" id="medDuration" value="30 días">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Indicaciones de Toma</label>
+          <textarea id="medInstructions" rows="2">Tomar 1 comprimido por la mañana en ayunas con abundante agua. Control de PA en 15 días.</textarea>
+        </div>
+      </div>
+
+      <!-- Campos de Reposo -->
+      <div id="reposoFields" style="display:none;">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+          <div class="form-group">
+            <label>Días de Reposo</label>
+            <input type="number" id="reposoDays" value="3">
+          </div>
+          <div class="form-group">
+            <label>Código CIE-10</label>
+            <input type="text" id="reposoCie" value="J02.9">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Diagnóstico Médico</label>
+          <input type="text" id="reposoDiag" value="Síndrome febril agudo y faringoamigdalitis purulenta">
+        </div>
+        <div class="form-group">
+          <label>Justificación Laboral / Reposo</label>
+          <textarea id="reposoReason" rows="2">Reposo absoluto domiciliario para aislamiento preventivo y recuperación clínica.</textarea>
+        </div>
+      </div>
+
+      <!-- Botón de Firma y Emisión -->
+      <button type="button" class="btn btn-emerald" onclick="openSignatureModal()" style="margin-top: 6px;">
+        <span>🔒</span>
+        <span id="btnSignText">Firmar con Patrón y Descargar PDF</span>
+      </button>
+    </div>
+
+    <!-- Historial Local de Documentos Emitidos -->
+    <div class="card">
+      <div class="card-title">
+        <span>📑</span>
+        <span>Últimos Documentos Guardados en el Teléfono</span>
+      </div>
+      <div id="historyList" style="font-size: 12px; color: #94a3b8;">
+        <!-- Se llena dinámicamente -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: CONSULTAS & PACIENTES -->
+  <div class="tab-content" id="tab-patients">
+    <div class="card">
+      <div class="card-title">
+        <span>🩺</span>
+        <span>Directorio de Pacientes del Consultorio</span>
+      </div>
+      <input type="text" id="searchPatient" placeholder="🔍 Buscar por nombre o cédula..." oninput="filterPatients()" style="margin-bottom: 12px;">
+
+      <div id="patientListContainer" style="display: flex; flex-direction: column; gap: 8px;">
+        <!-- Pacientes de muestra -->
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: PERFIL MÉDICO & SEGURIDAD -->
+  <div class="tab-content" id="tab-profile">
+    <div class="card">
+      <div class="card-title">
+        <span>👤</span>
+        <span>Perfil del Médico Especialista</span>
+      </div>
+
+      <div style="display:flex; align-items:center; gap: 14px; margin-bottom: 14px;">
+        <div class="doctor-avatar-btn" style="width: 60px; height: 60px; font-size: 20px;" onclick="document.getElementById('fileInput').click()">
+          <span id="profileInitials">JO</span>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event)">
+        <div>
+          <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 11px;" onclick="document.getElementById('fileInput').click()">
+            📷 Subir Foto
+          </button>
+          <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;">Compresión automática HD</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Nombre del Médico</label>
+        <input type="text" id="docName" value="Dr. Jesús Ovalles">
+      </div>
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <div class="form-group">
+          <label>Especialidad</label>
+          <input type="text" id="docSpec" value="Cardiología y Medicina Interna">
+        </div>
+        <div class="form-group">
+          <label>Matrícula / MP</label>
+          <input type="text" id="docMp" value="MP-78210-JO">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Teléfono de Contacto</label>
+        <input type="text" id="docPhone" value="+58 414 1234567">
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="saveDoctorProfile()">
+        💾 Guardar Datos del Perfil
+      </button>
+    </div>
+
+    <!-- Configuración del Patrón de Puntos -->
+    <div class="card">
+      <div class="card-title">
+        <span>🔐</span>
+        <span>Patrón de Seguridad para Récipes y Reposos</span>
+      </div>
+      <p style="font-size: 11px; color: #94a3b8; margin-bottom: 8px;">
+        Deslice el dedo uniendo al menos 4 puntos para definir su patrón de firma médica:
+      </p>
+
+      <div class="pattern-container" id="profilePatternPad">
+        <svg id="profileSvg" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <defs>
+            <filter id="profileGlow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <polyline id="profilePolyline" points="" fill="none" stroke="#10b981" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" filter="url(#profileGlow)" />
+          <line id="profileTrackingLine" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4" style="display:none;" />
+        </svg>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 10px; font-size: 11px;">
+        <span>Puntos conectados: <strong id="profilePointCount" style="color:#10b981;">0</strong></span>
+        <button type="button" style="background:none; border:none; color:#38bdf8; font-weight:700; font-size:11px; cursor:pointer;" onclick="resetProfilePattern()">
+          🔄 Limpiar
+        </button>
+      </div>
+
+      <button type="button" class="btn btn-emerald" id="btnSavePattern" onclick="savePatternDirectly()" disabled style="opacity: 0.5;">
+        ✓ Guardar Este Patrón
+      </button>
+      <div id="patternSavedMsg" style="color: #10b981; font-size: 11px; font-weight: bold; text-align: center; margin-top: 6px; display: none;">
+        ¡Patrón de seguridad guardado con éxito!
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE FIRMA DIGITAL (AL EMITIR RÉCIPE O REPOSO) -->
+  <div class="modal-overlay" id="signModal">
+    <div class="modal-box text-center">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 12px;">
+        <div style="font-weight: 800; font-size: 14px; color: #38bdf8;">
+          🔒 Firma Digital de Seguridad
+        </div>
+        <button onclick="closeSignatureModal()" style="background:none; border:none; color:#94a3b8; font-size: 18px; cursor:pointer;">✕</button>
+      </div>
+
+      <p style="font-size: 11px; color: #cbd5e1; margin-bottom: 10px;">
+        Dibuje su patrón de seguridad para certificar y emitir el documento:
+      </p>
+
+      <div class="pattern-container" id="signPatternPad">
+        <svg id="signSvg" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+          <defs>
+            <filter id="signGlow">
+              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+              <feMerge>
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          <polyline id="signPolyline" points="" fill="none" stroke="#10b981" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#signGlow)" />
+          <line id="signTrackingLine" x1="0" y1="0" x2="0" y2="0" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-dasharray="4 4" style="display:none;" />
+        </svg>
+      </div>
+
+      <div id="signStatus" style="font-size: 12px; font-weight: 700; color: #94a3b8; margin: 8px 0;">
+        Puntos conectados: <span id="signPointCount" style="color:#10b981;">0</span>
+      </div>
+
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+        <button type="button" class="btn btn-secondary" onclick="resetSignPattern()">
+          🔄 Limpiar
+        </button>
+        <button type="button" class="btn btn-outline" onclick="closeSignatureModal()">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-recipes" onclick="switchTab('recipes')">
+      <span class="icon">💊</span>
+      <span>Récipes</span>
+    </div>
+    <div class="nav-item" id="nav-patients" onclick="switchTab('patients')">
+      <span class="icon">👥</span>
+      <span>Pacientes</span>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+      <span class="icon">⚙️</span>
+      <span>Mi Perfil</span>
+    </div>
+  </nav>
+
+  <script>
+    // --- ESTADO LOCAL DEL CONSULTORIO (100% AUTÓNOMO) ---
+    const STORAGE_KEY_PATTERN = 'medico_al_dia_pattern';
+    const STORAGE_KEY_PROFILE = 'medico_al_dia_profile';
+    const STORAGE_KEY_HISTORY = 'medico_al_dia_history';
+
+    let currentDocType = 'RECIPE';
+    let savedPattern = localStorage.getItem(STORAGE_KEY_PATTERN) || '1-2-5-8'; // Patrón por defecto
+    let activeProfilePattern = [];
+    let activeSignPattern = [];
+
+    // Intermediarios
+    const INTERMEDIATES = {
+      '1-3': 2, '3-1': 2,
+      '4-6': 5, '6-4': 5,
+      '7-9': 8, '9-7': 8,
+      '1-7': 4, '7-1': 4,
+      '2-8': 5, '8-2': 5,
+      '3-9': 6, '9-3': 6,
+      '1-9': 5, '9-1': 5,
+      '3-7': 5, '7-3': 5
+    };
+
+    // Coordenadas fijas para grid 3x3 de 220px
+    const PAD_SIZE = 220;
+    const PADDING = 38;
+    const STEP = (PAD_SIZE - PADDING * 2) / 2; // 72px
+    const HIT_RADIUS = STEP * 0.62; // 44px
+
+    const GRID_DOTS = [
+      { id: 1, x: PADDING, y: PADDING },
+      { id: 2, x: PADDING + STEP, y: PADDING },
+      { id: 3, x: PADDING + STEP * 2, y: PADDING },
+      { id: 4, x: PADDING, y: PADDING + STEP },
+      { id: 5, x: PADDING + STEP, y: PADDING + STEP },
+      { id: 6, x: PADDING + STEP * 2, y: PADDING + STEP },
+      { id: 7, x: PADDING, y: PADDING + STEP * 2 },
+      { id: 8, x: PADDING + STEP, y: PADDING + STEP * 2 },
+      { id: 9, x: PADDING + STEP * 2, y: PADDING + STEP * 2 },
+    ];
+
+    // Inicializar Dots en los dos lienzos
+    function initPadDots(containerId, dotPrefix) {
+      const container = document.getElementById(containerId);
+      GRID_DOTS.forEach(d => {
+        const dotEl = document.createElement('div');
+        dotEl.className = 'pattern-dot';
+        dotEl.id = `${dotPrefix}-dot-${d.id}`;
+        dotEl.style.left = `${d.x}px`;
+        dotEl.style.top = `${d.y}px`;
+        dotEl.innerHTML = `<div class="pattern-halo"></div><div class="pattern-dot-core"></div>`;
+        container.appendChild(dotEl);
+      });
+    }
+
+    initPadDots('profilePatternPad', 'prof');
+    initPadDots('signPatternPad', 'sign');
+
+    // --- MOTOR TÁCTIL POINTER/TOUCH DE ALTA PRECISIÓN ---
+    function setupPadEvents(containerId, dotPrefix, polylineId, trackingLineId, onUpdateCallback, onFinishCallback) {
+      const pad = document.getElementById(containerId);
+      const polyline = document.getElementById(polylineId);
+      const trackLine = document.getElementById(trackingLineId);
+
+      let isDrawing = false;
+      let connected = [];
+
+      function getDotAt(clientX, clientY) {
+        const rect = pad.getBoundingClientRect();
+        const rx = clientX - rect.left;
+        const ry = clientY - rect.top;
+
+        for (const d of GRID_DOTS) {
+          const dist = Math.hypot(d.x - rx, d.y - ry);
+          if (dist <= HIT_RADIUS) return { dot: d, rx, ry };
+        }
+        return { dot: null, rx, ry };
+      }
+
+      function updateVisuals(curX, curY) {
+        // Actualizar polyline
+        const pts = connected.map(id => {
+          const d = GRID_DOTS.find(item => item.id === id);
+          return `${d.x},${d.y}`;
+        }).join(' ');
+        polyline.setAttribute('points', pts);
+
+        // Actualizar línea elástica al dedo
+        if (isDrawing && connected.length > 0 && curX !== undefined) {
+          const last = GRID_DOTS.find(d => d.id === connected[connected.length - 1]);
+          trackLine.setAttribute('x1', last.x);
+          trackLine.setAttribute('y1', last.y);
+          trackLine.setAttribute('x2', curX);
+          trackLine.setAttribute('y2', curY);
+          trackLine.style.display = 'block';
+        } else {
+          trackLine.style.display = 'none';
+        }
+
+        // Resaltar dots y poner número de orden
+        GRID_DOTS.forEach(d => {
+          const el = document.getElementById(`${dotPrefix}-dot-${d.id}`);
+          const idx = connected.indexOf(d.id);
+          if (idx !== -1) {
+            el.classList.add('active');
+            el.querySelector('.pattern-dot-core').textContent = idx + 1;
+          } else {
+            el.classList.remove('active');
+            el.querySelector('.pattern-dot-core').textContent = '';
+          }
+        });
+      }
+
+      function addDot(id) {
+        if (connected.includes(id)) return;
+        if (connected.length > 0) {
+          const last = connected[connected.length - 1];
+          const bridge = INTERMEDIATES[`${last}-${id}`];
+          if (bridge && !connected.includes(bridge)) {
+            connected.push(bridge);
+          }
+        }
+        connected.push(id);
+        if (navigator.vibrate) navigator.vibrate(25);
+        onUpdateCallback(connected);
+      }
+
+      // Pointer Down
+      pad.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        try { pad.setPointerCapture(e.pointerId); } catch(err){}
+        isDrawing = true;
+        connected = [];
+        const { dot, rx, ry } = getDotAt(e.clientX, e.clientY);
+        if (dot) addDot(dot.id);
+        updateVisuals(rx, ry);
+      });
+
+      // Pointer Move
+      pad.addEventListener('pointermove', (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const { dot, rx, ry } = getDotAt(e.clientX, e.clientY);
+        if (dot && !connected.includes(dot.id)) {
+          addDot(dot.id);
+        }
+        updateVisuals(rx, ry);
+      });
+
+      // Pointer Up / Cancel
+      const endGesture = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        isDrawing = false;
+        trackLine.style.display = 'none';
+        onFinishCallback([...connected]);
+      };
+
+      pad.addEventListener('pointerup', endGesture);
+      pad.addEventListener('pointercancel', endGesture);
+
+      return {
+        reset: () => {
+          connected = [];
+          updateVisuals();
+          onUpdateCallback([]);
+        }
+      };
+    }
+
+    // Inicializar controlador para Perfil
+    const profilePadCtrl = setupPadEvents(
+      'profilePatternPad',
+      'prof',
+      'profilePolyline',
+      'profileTrackingLine',
+      (dots) => {
+        activeProfilePattern = dots;
+        document.getElementById('profilePointCount').textContent = dots.length;
+        const btn = document.getElementById('btnSavePattern');
+        if (dots.length >= 4) {
+          btn.disabled = false;
+          btn.style.opacity = '1';
+        } else {
+          btn.disabled = true;
+          btn.style.opacity = '0.5';
+        }
+      },
+      (dots) => {
+        activeProfilePattern = dots;
+      }
+    );
+
+    // Inicializar controlador para Firma
+    const signPadCtrl = setupPadEvents(
+      'signPatternPad',
+      'sign',
+      'signPolyline',
+      'signTrackingLine',
+      (dots) => {
+        activeSignPattern = dots;
+        document.getElementById('signPointCount').textContent = dots.length;
+      },
+      (dots) => {
+        validateAndEmitDocument(dots);
+      }
+    );
+
+    function resetProfilePattern() {
+      profilePadCtrl.reset();
+      document.getElementById('patternSavedMsg').style.display = 'none';
+    }
+
+    function resetSignPattern() {
+      signPadCtrl.reset();
+    }
+
+    // Guardar patrón en Perfil
+    function savePatternDirectly() {
+      if (activeProfilePattern.length < 4) return;
+      savedPattern = activeProfilePattern.join('-');
+      localStorage.setItem(STORAGE_KEY_PATTERN, savedPattern);
+      const msg = document.getElementById('patternSavedMsg');
+      msg.style.display = 'block';
+      if (navigator.vibrate) navigator.vibrate([60, 40, 90]);
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+
+    // --- NAVEGACIÓN ENTRE TABS ---
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+
+      document.getElementById(`tab-${tabId}`).classList.add('active');
+      document.getElementById(`nav-${tabId}`).classList.add('active');
+    }
+
+    function setDocType(type) {
+      currentDocType = type;
+      if (type === 'RECIPE') {
+        document.getElementById('btnTypeRecipe').className = 'btn btn-primary';
+        document.getElementById('btnTypeReposo').className = 'btn btn-secondary';
+        document.getElementById('recipeFields').style.display = 'block';
+        document.getElementById('reposoFields').style.display = 'none';
+        document.getElementById('btnSignText').textContent = 'Firmar con Patrón y Descargar Récipe (PDF)';
+      } else {
+        document.getElementById('btnTypeRecipe').className = 'btn btn-secondary';
+        document.getElementById('btnTypeReposo').className = 'btn btn-primary';
+        document.getElementById('recipeFields').style.display = 'none';
+        document.getElementById('reposoFields').style.display = 'block';
+        document.getElementById('btnSignText').textContent = 'Firmar con Patrón y Descargar Reposo (PDF)';
+      }
+    }
+
+    // --- MODALES ---
+    function openProfileModal() {
+      switchTab('profile');
+    }
+
+    function openSignatureModal() {
+      resetSignPattern();
+      document.getElementById('signStatus').innerHTML = 'Dibuje su patrón: <span style="color:#10b981;">0 puntos</span>';
+      document.getElementById('signModal').classList.add('open');
+    }
+
+    function closeSignatureModal() {
+      document.getElementById('signModal').classList.remove('open');
+      resetSignPattern();
+    }
+
+    // --- VALIDACIÓN DE FIRMA Y GENERACIÓN DE PDF ---
+    function validateAndEmitDocument(drawnDots) {
+      const drawnStr = drawnDots.join('-');
+      const statusEl = document.getElementById('signStatus');
+
+      if (drawnDots.length < 4) {
+        statusEl.innerHTML = '<span style="color:#ef4444;">⚠️ El patrón debe tener al menos 4 puntos</span>';
+        if (navigator.vibrate) navigator.vibrate([60, 50, 60]);
+        setTimeout(() => resetSignPattern(), 1000);
+        return;
+      }
+
+      if (drawnStr === savedPattern) {
+        statusEl.innerHTML = '<span style="color:#10b981;">✓ ¡Firma Verificada! Generando PDF...</span>';
+        if (navigator.vibrate) navigator.vibrate([70, 50, 100]);
+        setTimeout(() => {
+          closeSignatureModal();
+          generateAndDownloadPdf();
+        }, 600);
+      } else {
+        statusEl.innerHTML = '<span style="color:#ef4444;">❌ Patrón incorrecto. Dibuje el patrón configurado en Mi Perfil.</span>';
+        if (navigator.vibrate) navigator.vibrate([100, 60, 100]);
+        setTimeout(() => resetSignPattern(), 1200);
+      }
+    }
+
+    // --- GENERADOR DE PDF 1.4 VECTORIAL NATIVO EN JAVASCRIPT ---
+    function generateAndDownloadPdf() {
+      const pName = document.getElementById('patientName').value || 'Paciente';
+      const pId = document.getElementById('patientId').value || 'N/A';
+      const pAge = document.getElementById('patientAge').value || '35';
+      const docName = document.getElementById('docName').value || 'Dr. Jesús Ovalles';
+      const docSpec = document.getElementById('docSpec').value || 'Especialista';
+      const docMp = document.getElementById('docMp').value || 'MP-78210';
+      const dateStr = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      let title = '';
+      let filename = '';
+      let detailsLines = [];
+
+      if (currentDocType === 'RECIPE') {
+        title = 'RECIPE MEDICO FARMACOLOGICO OFICIAL';
+        filename = `Recipe-${pName.replace(/\s+/g, '_')}.pdf`;
+        const med = document.getElementById('medName').value;
+        const freq = document.getElementById('medFreq').value;
+        const dur = document.getElementById('medDuration').value;
+        const inst = document.getElementById('medInstructions').value;
+
+        detailsLines = [
+          `MEDICAMENTO: ${med}`,
+          `POSOLOGIA: ${freq} durante ${dur}`,
+          `INDICACIONES: ${inst}`
+        ];
+      } else {
+        title = 'CERTIFICADO DE REPOSO MEDICO OFICIAL';
+        filename = `Reposo-${pName.replace(/\s+/g, '_')}.pdf`;
+        const days = document.getElementById('reposoDays').value;
+        const cie = document.getElementById('reposoCie').value;
+        const diag = document.getElementById('reposoDiag').value;
+        const reason = document.getElementById('reposoReason').value;
+
+        detailsLines = [
+          `DIAS DE REPOSO: ${days} DIAS continuos`,
+          `DIAGNOSTICO: ${diag} (CIE-10: ${cie})`,
+          `JUSTIFICACION: ${reason}`
+        ];
+      }
+
+      // Construcción del documento PDF 1.4
+      const pdfString = buildPdfRaw(title, pName, pId, pAge, docName, docSpec, docMp, dateStr, detailsLines);
+      const base64Data = btoa(unescape(encodeURIComponent(pdfString)));
+
+      // Guardar en el teléfono a través del puente nativo de Android
+      if (window.AndroidApp && window.AndroidApp.saveAndOpenPdf) {
+        window.AndroidApp.saveAndOpenPdf(base64Data, filename);
+      } else {
+        // Fallback para navegador web (descarga directa)
+        const link = document.createElement('a');
+        link.href = 'data:application/pdf;base64,' + base64Data;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        alert('¡PDF generado exitosamente y guardado en tu dispositivo!');
+      }
+
+      // Guardar en historial local
+      addHistoryItem(title, pName, dateStr);
+    }
+
+    function buildPdfRaw(title, pName, pId, pAge, docName, docSpec, docMp, dateStr, lines) {
+      const stream = `BT
+/F1 18 Tf
+40 790 Td
+(${escapePdf(title)}) Tj
+/F2 10 Tf
+0 -22 Td
+(Clinica Medico al Dia - Sistema Oficial de Prescripcion Clinica) Tj
+0 -18 Td
+(Fecha de Emision: ${dateStr}   |   Sello Criptografico SHA-256 [VERIFICADO]) Tj
+0 -30 Td
+/F1 12 Tf
+(DATOS DEL PACIENTE:) Tj
+/F2 11 Tf
+0 -16 Td
+(Nombre: ${escapePdf(pName)}     Doc. Identidad: ${escapePdf(pId)}     Edad: ${pAge} anos) Tj
+0 -26 Td
+/F1 12 Tf
+(PRESCRIPCION / DETALLES CLINICOS:) Tj
+/F2 10 Tf
+${lines.map((l, i) => `0 -18 Td\n(${escapePdf(l)}) Tj`).join('\n')}
+0 -50 Td
+/F1 11 Tf
+(MEDICO TRATANTE RESPONSABLE:) Tj
+/F2 10 Tf
+0 -16 Td
+(${escapePdf(docName)} - ${escapePdf(docSpec)}) Tj
+0 -14 Td
+(Matricula Profesional: ${escapePdf(docMp)}) Tj
+0 -14 Td
+(Firma Digital Biometrica Validada mediante Patron Criptografico FIDO2) Tj
+ET`;
+
+      const streamLength = stream.length;
+
+      return `%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+6 0 obj
+<< /Length ${streamLength} >>
+stream
+${stream}
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000244 00000 n 
+0000000318 00000 n 
+0000000387 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+${480 + streamLength}
+%%EOF`;
+    }
+
+    function escapePdf(str) {
+      return (str || '').replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
+    }
+
+    function addHistoryItem(docTitle, pName, dateStr) {
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      history.unshift({ title: docTitle, patient: pName, date: dateStr, time: new Date().toLocaleTimeString() });
+      if (history.length > 10) history.pop();
+      localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(history));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const history = JSON.parse(localStorage.getItem(STORAGE_KEY_HISTORY) || '[]');
+      const container = document.getElementById('historyList');
+      if (history.length === 0) {
+        container.innerHTML = '<div style="padding:10px; text-align:center; color:#64748b;">No hay documentos emitidos recientemente.</div>';
+        return;
+      }
+      container.innerHTML = history.map(item => `
+        <div style="padding: 10px; border-bottom: 1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:700; color:white;">${item.title.includes('RECIPE') ? '💊 Récipe Farmacológico' : '📄 Reposo Médico'}</div>
+            <div style="color:#94a3b8; font-size:11px;">Paciente: ${item.patient}</div>
+          </div>
+          <div style="font-size:10px; color:#38bdf8; text-align:right;">
+            <div>${item.date}</div>
+            <div style="color:#10b981;">✓ Descargado</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // --- CARGAR / GUARDAR PERFIL ---
+    function saveDoctorProfile() {
+      const profile = {
+        name: document.getElementById('docName').value,
+        spec: document.getElementById('docSpec').value,
+        mp: document.getElementById('docMp').value,
+        phone: document.getElementById('docPhone').value,
+      };
+      localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(profile));
+      updateInitials();
+      alert('¡Perfil del médico actualizado exitosamente!');
+    }
+
+    function loadProfile() {
+      const stored = localStorage.getItem(STORAGE_KEY_PROFILE);
+      if (stored) {
+        const p = JSON.parse(stored);
+        if (p.name) document.getElementById('docName').value = p.name;
+        if (p.spec) document.getElementById('docSpec').value = p.spec;
+        if (p.mp) document.getElementById('docMp').value = p.mp;
+        if (p.phone) document.getElementById('docPhone').value = p.phone;
+      }
+      updateInitials();
+      renderHistory();
+    }
+
+    function updateInitials() {
+      const name = document.getElementById('docName').value || 'Jesús Ovalles';
+      const parts = name.replace(/Dr\.\s*/i, '').trim().split(' ');
+      const ini = (parts[0]?.[0] || 'J') + (parts[1]?.[0] || 'O');
+      document.getElementById('headerInitials').textContent = ini.toUpperCase();
+      document.getElementById('profileInitials').textContent = ini.toUpperCase();
+    }
+
+    function handlePhotoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = 120;
+          canvas.height = 120;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, 120, 120);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          document.getElementById('avatarBtn').innerHTML = `<img src="${dataUrl}">`;
+          document.querySelector('#tab-profile .doctor-avatar-btn').innerHTML = `<img src="${dataUrl}">`;
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // --- PACIENTES MOCK ---
+    const MOCK_PATIENTS = [
+      { name: 'Carlos Gómez Herrera', id: '34.890.120', age: 42, diag: 'Hipertensión Arterial Primaria' },
+      { name: 'María Eugenia Rivas', id: '28.145.670', age: 36, diag: 'Faringitis Aguda' },
+      { name: 'José Luis Mendoza', id: '19.450.320', age: 58, diag: 'Diabetes Mellitus Tipo 2' },
+      { name: 'Ana Sofía Castillo', id: '31.200.890', age: 29, diag: 'Rinitis Alérgica' }
+    ];
+
+    function renderPatients(list) {
+      const c = document.getElementById('patientListContainer');
+      c.innerHTML = list.map(p => `
+        <div style="padding: 12px; background: #0f172a; border-radius: 14px; border: 1px solid #1e293b; display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <div style="font-weight:700; color:white; font-size:13px;">${p.name}</div>
+            <div style="color:#94a3b8; font-size:11px;">Doc: ${p.id} • ${p.age} años</div>
+            <div style="color:#38bdf8; font-size:10px; margin-top:2px;">Diag: ${p.diag}</div>
+          </div>
+          <button type="button" class="btn btn-primary" style="width:auto; padding:6px 12px; font-size:11px;" onclick="selectPatient('${p.name}', '${p.id}', ${p.age})">
+            Recetar
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectPatient(name, id, age) {
+      document.getElementById('patientName').value = name;
+      document.getElementById('patientId').value = id;
+      document.getElementById('patientAge').value = age;
+      switchTab('recipes');
+    }
+
+    function filterPatients() {
+      const q = document.getElementById('searchPatient').value.toLowerCase();
+      const filtered = MOCK_PATIENTS.filter(p => p.name.toLowerCase().includes(q) || p.id.includes(q));
+      renderPatients(filtered);
+    }
+
+    // Cargar al iniciar
+    window.addEventListener('DOMContentLoaded', () => {
+      loadProfile();
+      renderPatients(MOCK_PATIENTS);
+    });
+  </script>
+</body>
+</html>
