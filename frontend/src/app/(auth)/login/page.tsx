@@ -32,6 +32,8 @@ export default function LoginPage() {
 
       if (user.role === 'DOCTOR') {
         router.push('/dashboard');
+      } else if (user.role === 'ADMIN') {
+        router.push('/admin');
       } else {
         router.push('/portal');
       }

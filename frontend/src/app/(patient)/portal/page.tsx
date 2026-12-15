@@ -176,7 +176,7 @@ export default function PatientPortalDashboard() {
                 </div>
 
                 <a
-                  href={`http://localhost:5000/api/v1/documents/prescriptions/${latestPrescription.id}/pdf`}
+                  href={`/api/v1/documents/prescriptions/${latestPrescription.id}/pdf`}
                   target="_blank"
                   rel="noreferrer"
                   className="block w-full"
