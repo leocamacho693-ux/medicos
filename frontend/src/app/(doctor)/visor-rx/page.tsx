@@ -32,60 +32,7 @@ interface MedicalStudyFile {
   radiologistNotes: string;
 }
 
-const studyFiles: MedicalStudyFile[] = [
-  {
-    id: '1',
-    title: 'Radiografía de Tórax PA y Lateral',
-    fileName: 'RX_Torax_PA_GomezCarlos_202611.pdf',
-    fileSize: '2.4 MB',
-    modality: 'Radiografía (RX)',
-    patientName: 'Carlos Gómez Herrera',
-    patientId: '34.890.120',
-    studyDate: '10/11/2026',
-    facility: 'Centro Radiológico Metropolitano',
-    radiologistNotes:
-      'Índice cardiotorácico dentro de límites normales. Senos costofrénicos y cardiofrénicos libres. Sin consolidaciones parenquimatosas activas, masas ni neumotórax visible.',
-  },
-  {
-    id: '2',
-    title: 'Tomografía Axial Computarizada de Cráneo (TAC)',
-    fileName: 'TAC_Craneal_Simple_RodriguezSofia_202611.pdf',
-    fileSize: '6.8 MB',
-    modality: 'Tomografía (TAC)',
-    patientName: 'Sofía Rodríguez Paz',
-    patientId: '40.231.554',
-    studyDate: '12/11/2026',
-    facility: 'Instituto de Tomografía y Diagnóstico',
-    radiologistNotes:
-      'Cortes axiales sin contraste endovenoso. Parénquima cerebral con densidad y diferenciación sustancia blanca-gris conservadas. Sistema ventricular simétrico sin efecto de masa.',
-  },
-  {
-    id: '3',
-    title: 'Resonancia Magnética de Rodilla Derecha (RMN)',
-    fileName: 'RMN_Rodilla_Der_GomezCarlos_202611.pdf',
-    fileSize: '8.1 MB',
-    modality: 'Resonancia (RMN)',
-    patientName: 'Carlos Gómez Herrera',
-    patientId: '34.890.120',
-    studyDate: '14/11/2026',
-    facility: 'Clínica San Lucas - Diagnóstico Avanzado',
-    radiologistNotes:
-      'Cortes sagitales y coronales en T2. Discreta alteración de señal en cuerno posterior de menisco interno compatible con meniscopatía degenerativa grado I-II. Ligamentos cruzados íntegros.',
-  },
-  {
-    id: '4',
-    title: 'Tomografía de Tórax de Alta Resolución (TACAR)',
-    fileName: 'TACAR_Torax_AltaResolucion_202611.pdf',
-    fileSize: '9.4 MB',
-    modality: 'Tomografía (TAC)',
-    patientName: 'Carlos Gómez Herrera',
-    patientId: '34.890.120',
-    studyDate: '15/11/2026',
-    facility: 'Instituto de Tomografía y Diagnóstico',
-    radiologistNotes:
-      'Patrón vascular normal. Ausencia de nódulos, bronquiectasias ni vidrio deslustrado. Vías aéreas principales permeables sin alteraciones parietales.',
-  },
-];
+const studyFiles: MedicalStudyFile[] = [];
 
 export default function DoctorVisorRxPage() {
   const [searchTerm, setSearchTerm] = useState('');

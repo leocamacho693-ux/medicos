@@ -97,11 +97,11 @@ export class FinanceService {
         .reduce((acc, inv) => acc + Number(inv.totalAmount), 0);
 
       return {
-        totalRevenue: totalRevenue || 1840.0,
-        pendingRevenue: pendingRevenue || 155.0,
-        completedInvoicesCount: invoices.filter((i) => i.status === 'COMPLETED').length || 12,
-        pendingInvoicesCount: invoices.filter((i) => i.status === 'PENDING').length || 2,
-        totalInvoices: invoices.length || 14,
+        totalRevenue,
+        pendingRevenue,
+        completedInvoicesCount: invoices.filter((i) => i.status === 'COMPLETED').length,
+        pendingInvoicesCount: invoices.filter((i) => i.status === 'PENDING').length,
+        totalInvoices: invoices.length,
         currency: 'USD',
       };
     }
@@ -132,11 +132,11 @@ export class FinanceService {
       };
     } catch {
       return {
-        totalRevenue: 1840.0,
-        pendingRevenue: 155.0,
-        completedInvoicesCount: 12,
-        pendingInvoicesCount: 2,
-        totalInvoices: 14,
+        totalRevenue: 0,
+        pendingRevenue: 0,
+        completedInvoicesCount: 0,
+        pendingInvoicesCount: 0,
+        totalInvoices: 0,
         currency: 'USD',
       };
     }

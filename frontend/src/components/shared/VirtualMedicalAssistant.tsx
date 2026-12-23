@@ -103,7 +103,7 @@ export function VirtualMedicalAssistant() {
   const initialGreeting: Message = {
     id: 'msg-welcome',
     sender: 'assistant',
-    text: '¡Hola, Doctor(a)! Soy el **Dr. Al Día**, su Asistente Virtual Oficial de Médico al Día.\n\n🎙️ Cuenta con **dictado por voz** activando el micrófono para gestionar el consultorio:\n• *"Enviar correo a Carlos Gómez"*\n• *"Enviar WhatsApp a Sofía con recordatorio"*\n• *"¿Cuáles son mis citas de hoy?"*\n• *"Buscar historia clínica 34.890.120"*\n\n¿En qué le puedo colaborar hoy?',
+    text: '¡Hola, Doctor! Soy el **Dr. Al Día**, su Asistente Virtual Oficial de Médico al Día.\n\n🎙️ Cuenta con **dictado por voz** activando el micrófono para gestionar el consultorio:\n• *"¿Cuáles son mis citas de hoy?"*\n• *"Buscar historia clínica"*\n• *"Enviar recordatorio de cita"*\n\n¿En qué le puedo colaborar hoy?',
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     actionType: 'quick_links',
   };
@@ -221,14 +221,14 @@ export function VirtualMedicalAssistant() {
         const pEmail = patient.user?.email || `${(patient.user?.firstName || 'paciente').toLowerCase()}@email.com`;
         
         let subject = `Indicaciones Médicas - Consultorio Médico al Día`;
-        let body = `Estimado/a ${pName},\n\nLe escribimos desde el consultorio médico de Médico al Día con la Dra. Elena Martínez Sola referente a su atención médica.\n\nLe adjuntamos la información solicitada y le recordamos seguir las recomendaciones clínicas indicadas.\n\nPara cualquier consulta o ajuste en su cita, puede comunicarse directamente por este medio o al consultorio.\n\nAtentamente,\nDra. Elena Martínez Sola\nEspecialista en Medicina Interna\nMédico al Día`;
+        let body = `Estimado/a ${pName},\n\nLe escribimos desde el consultorio médico de Médico al Día con el Dr. Jesús Ovalles referente a su atención médica.\n\nLe adjuntamos la información solicitada y le recordamos seguir las recomendaciones clínicas indicadas.\n\nPara cualquier consulta o ajuste en su cita, puede comunicarse directamente por este medio o al consultorio.\n\nAtentamente,\nDr. Jesús Ovalles\nMédico Especialista\nMédico al Día`;
 
         if (q.includes('estudio') || q.includes('tac') || q.includes('rayos') || q.includes('resultado')) {
           subject = `Estudios Radiológicos Listos - Médico al Día`;
           body = `Estimado/a ${pName},\n\nLe informamos que sus estudios de imagenología (Rayos X / Tomografía) han sido procesados y están archivados en su expediente digital de Médico al Día.\n\nPor favor coordine su consulta de revisión médica.\n\nAtentamente,\nEquipo Médico al Día`;
         } else if (q.includes('receta') || q.includes('recipe') || q.includes('reposo')) {
           subject = `Emisión Oficial de Récipe y Reposo Médico - Médico al Día`;
-          body = `Estimado/a ${pName},\n\nSe ha emitido y firmado digitalmente su récipe médico / certificado de reposo oficial en la plataforma Médico al Día.\n\nPuede descargarlo desde su portal de paciente o imprimirlo según sus necesidades.\n\nAtentamente,\nDra. Elena Martínez Sola`;
+          body = `Estimado/a ${pName},\n\nSe ha emitido y firmado digitalmente su récipe médico / certificado de reposo oficial en la plataforma Médico al Día.\n\nPuede descargarlo desde su portal de paciente o imprimirlo según sus necesidades.\n\nAtentamente,\nDr. Jesús Ovalles`;
         }
 
         const reply: Message = {
@@ -257,7 +257,7 @@ export function VirtualMedicalAssistant() {
         const pName = `${foundPatient.user?.firstName} ${foundPatient.user?.lastName}`;
         const pPhone = foundPatient.phone || '+54 11 6789-0123';
         
-        let draftMessage = `Hola ${foundPatient.user?.firstName}, le escribimos desde el consultorio médico de Médico al Día con la Dra. Elena Martínez Sola. Le recordamos su consulta médica programada. Por favor confirme su asistencia respondiendo a este mensaje.`;
+        let draftMessage = `Hola ${foundPatient.user?.firstName}, le escribimos desde el consultorio médico de Médico al Día con el Dr. Jesús Ovalles. Le recordamos su consulta médica programada. Por favor confirme su asistencia respondiendo a este mensaje.`;
         if (q.includes('resultado') || q.includes('tac') || q.includes('rayos')) {
           draftMessage = `Hola ${foundPatient.user?.firstName}, le informamos que sus estudios radiológicos ya están disponibles en su expediente clínico de Médico al Día. Puede coordinar su consulta de revisión médica.`;
         } else if (q.includes('reposo') || q.includes('receta') || q.includes('recipe')) {
@@ -634,25 +634,18 @@ export function VirtualMedicalAssistant() {
           {/* Quick Suggestion Chips */}
           <div className="bg-slate-50 dark:bg-slate-800/60 p-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-1.5 overflow-x-auto scrollbar-none text-[11px]">
             <button
-              onClick={() => handleSend('Enviar correo a Carlos Gómez')}
-              className="px-2.5 py-1 bg-white dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/40 text-blue-700 dark:text-blue-300 font-semibold rounded-full border border-blue-200 dark:border-blue-800 whitespace-nowrap transition cursor-pointer flex items-center space-x-1"
-            >
-              <Mail className="w-3 h-3 text-blue-600" />
-              <span>Correo Carlos</span>
-            </button>
-            <button
-              onClick={() => handleSend('Enviar WhatsApp a Carlos Gómez')}
-              className="px-2.5 py-1 bg-white dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold rounded-full border border-emerald-200 dark:border-emerald-800 whitespace-nowrap transition cursor-pointer flex items-center space-x-1"
-            >
-              <Phone className="w-3 h-3 text-emerald-600" />
-              <span>WhatsApp Carlos</span>
-            </button>
-            <button
               onClick={() => handleSend('¿Cuáles son mis citas de hoy?')}
               className="px-2.5 py-1 bg-white dark:bg-slate-700 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-sky-700 dark:text-sky-300 font-semibold rounded-full border border-sky-200 dark:border-sky-800 whitespace-nowrap transition cursor-pointer flex items-center space-x-1"
             >
               <Clock className="w-3 h-3 text-sky-600" />
               <span>Citas de hoy</span>
+            </button>
+            <button
+              onClick={() => handleSend('Listar pacientes registrados')}
+              className="px-2.5 py-1 bg-white dark:bg-slate-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold rounded-full border border-emerald-200 dark:border-emerald-800 whitespace-nowrap transition cursor-pointer flex items-center space-x-1"
+            >
+              <Users className="w-3 h-3 text-emerald-600" />
+              <span>Pacientes</span>
             </button>
             <button
               onClick={() => handleSend('Buscar paciente por Documento de Identidad')}
@@ -853,7 +846,7 @@ export function VirtualMedicalAssistant() {
                   {m.actionType === 'quick_links' && (
                     <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[11px]">
                       <button
-                        onClick={() => handleSend('Enviar correo a Carlos Gómez')}
+                        onClick={() => handleSend('Preparar correo para paciente')}
                         className="p-2 bg-slate-50 dark:bg-slate-700 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded-lg border border-slate-200 dark:border-slate-600 text-left font-semibold text-slate-700 dark:text-slate-200 flex items-center space-x-1.5 transition"
                       >
                         <Mail className="w-3.5 h-3.5 text-blue-600 shrink-0" />

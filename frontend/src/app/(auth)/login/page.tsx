@@ -45,12 +45,7 @@ export default function LoginPage() {
   };
 
   const fillDoctorDemo = () => {
-    setEmail('doctor.martinez@mediconnect.com');
-    setPassword('Password123!');
-  };
-
-  const fillPatientDemo = () => {
-    setEmail('carlos.gomez@gmail.com');
+    setEmail('jesus.ovalles@medicoaldia.com');
     setPassword('Password123!');
   };
 
@@ -68,29 +63,19 @@ export default function LoginPage() {
           <p className="text-xs text-slate-400 mt-1">Acceso seguro a la plataforma clínica</p>
         </div>
 
-        {/* Demo Fast Login Pills */}
+        {/* Fast Login Pill */}
         <div className="mb-4 bg-slate-900 border border-slate-800 rounded-xl p-3">
           <p className="text-[11px] text-slate-400 font-medium mb-2 text-center">
-            ⚡ Acceso Rápido con Cuentas Demo de Prueba:
+            ⚡ Acceso Rápido del Consultorio:
           </p>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={fillDoctorDemo}
-              className="flex items-center justify-center space-x-1.5 p-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg text-xs font-semibold border border-sky-950 transition"
-            >
-              <Stethoscope className="w-3.5 h-3.5" />
-              <span>Demo Doctora</span>
-            </button>
-            <button
-              type="button"
-              onClick={fillPatientDemo}
-              className="flex items-center justify-center space-x-1.5 p-2 bg-slate-800 hover:bg-slate-700 text-teal-400 rounded-lg text-xs font-semibold border border-teal-950 transition"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Demo Paciente</span>
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={fillDoctorDemo}
+            className="w-full flex items-center justify-center space-x-1.5 p-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg text-xs font-semibold border border-sky-950 transition"
+          >
+            <Stethoscope className="w-3.5 h-3.5" />
+            <span>Dr. Jesús Ovalles</span>
+          </button>
         </div>
 
         {/* Login Card */}

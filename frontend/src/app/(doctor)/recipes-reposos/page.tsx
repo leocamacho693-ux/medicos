@@ -20,10 +20,21 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { api } from '@/lib/api';
 import { BiometricSignatureModal } from '@/components/clinical/BiometricSignatureModal';
+import { useAuthStore } from '@/store/authStore';
+import { usePatients } from '@/hooks/usePatients';
 
 export default function RecipesRepososPage() {
+  const { user } = useAuthStore();
+  const { data: patientsData } = usePatients();
+  const patientsList = patientsData?.patients || [];
+
+  const doctorDisplayName = user ? `${user.firstName} ${user.lastName}` : 'Dr. Jesús Ovalles';
+  const doctorSpecialty = user?.doctorProfile?.specialty || 'Médico Especialista';
+  const doctorLicense = user?.doctorProfile?.licenseNumber || 'MP-78210-JO';
+  const doctorPhone = user?.doctorProfile?.phone || '+54 11 5566-7788';
+
   const [activeTab, setActiveTab] = useState<'RECIPES' | 'REPOSOS' | 'INFORMES'>('RECIPES');
-  const [selectedPatient, setSelectedPatient] = useState('Carlos Gómez Herrera (Doc. Identidad: 34.890.120)');
+  const [selectedPatient, setSelectedPatient] = useState('');
   const [isDownloading, setIsDownloading] = useState(false);
 
   // Biometric Signature Modal State
@@ -56,29 +67,29 @@ export default function RecipesRepososPage() {
 
   // Form states
   const [recipeForm, setRecipeForm] = useState({
-    medicationName: 'Losartán Potásico + Hidroclorotiazida',
-    dosage: '50mg / 12.5mg',
-    frequency: 'Cada 24 horas',
-    duration: '30 días',
-    instructions: 'Tomar 1 comprimido por la mañana en ayunas con abundante agua.',
-    notes: 'Control de presión arterial en 15 días.',
+    medicationName: '',
+    dosage: '',
+    frequency: '',
+    duration: '',
+    instructions: '',
+    notes: '',
   });
 
   const [reposoForm, setReposoForm] = useState({
-    daysCount: 3,
-    diagnosis: 'Síndrome febril agudo y faringoamigdalitis purulenta',
-    diagnosisCodeICD: 'J02.9',
-    medicalReason: 'Reposo absoluto domiciliario para recuperación y aislamiento preventivo.',
-    workRestrictions: 'Abstenerse de actividades laborales y esfuerzo físico durante el período indicado.',
+    daysCount: 1,
+    diagnosis: '',
+    diagnosisCodeICD: '',
+    medicalReason: '',
+    workRestrictions: '',
   });
 
   const [informeForm, setInformeForm] = useState({
-    title: 'Informe Médico de Evaluación Cardiovascular',
-    clinicalSummary: 'Paciente evaluado por consultorio externo con antecedentes de HTA.',
-    diagnosticDetails: 'Ecocardiograma transtorácico con función sistólica biventricular conservada (FEy 62%).',
-    proceduresDone: 'Ecocardiografía Doppler Color Transtorácica, Electrocardiograma basal.',
-    prognosis: 'Favorable con adherencia al tratamiento farmacológico.',
-    recommendations: 'Continuar con Losartán 50mg/día. Reducción en ingesta de sodio. Control ambulatorio en 3 meses.',
+    title: '',
+    clinicalSummary: '',
+    diagnosticDetails: '',
+    proceduresDone: '',
+    prognosis: '',
+    recommendations: '',
   });
 
   const triggerDirectPrint = (docData: any) => {
@@ -147,8 +158,8 @@ export default function RecipesRepososPage() {
               <h1 className="text-2xl font-bold uppercase tracking-wide">
                 Centro Clínico & Consultorios Médicos
               </h1>
-              <p className="text-sm font-semibold">Dra. Elena Martínez Sola • Cardiología y Medicina Interna</p>
-              <p className="text-xs text-gray-700">Matrícula Profesional: MP-84920-CM • Tel: +54 11 4982-9901</p>
+              <p className="text-sm font-semibold">{doctorDisplayName} • {doctorSpecialty}</p>
+              <p className="text-xs text-gray-700">Matrícula Profesional: {doctorLicense} • Tel: {doctorPhone}</p>
             </div>
             <div className="text-right text-xs">
               <p className="font-bold">{documentToPrint.code}</p>
@@ -221,7 +232,7 @@ export default function RecipesRepososPage() {
 
           <div className="mt-20 pt-8 border-t flex justify-between text-center text-xs">
             <div className="w-56 border-t border-black pt-2">
-              <p className="font-bold">Dra. Elena Martínez Sola</p>
+              <p className="font-bold">{doctorDisplayName}</p>
               <p>Firma y Sello Profesional Digital</p>
               <p className="text-[10px] text-gray-500">Verificado criptográficamente</p>
             </div>
@@ -248,10 +259,22 @@ export default function RecipesRepososPage() {
         </div>
 
         {/* Patient Selector */}
-        <div className="flex items-center space-x-2 bg-white dark:bg-slate-900 px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 shadow-xs">
+        <div className="flex items-center space-x-2 bg-white dark:bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 shadow-xs">
           <User className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-          <span className="text-slate-500 dark:text-slate-400">Paciente Activo:</span>
-          <span className="font-bold text-slate-900 dark:text-white truncate max-w-[200px]">{selectedPatient}</span>
+          <span className="text-slate-500 dark:text-slate-400">Paciente:</span>
+          <input
+            type="text"
+            value={selectedPatient}
+            onChange={(e) => setSelectedPatient(e.target.value)}
+            list="recipes-patients-list"
+            placeholder="Nombre y Doc. Identidad..."
+            className="bg-transparent font-bold text-slate-900 dark:text-white outline-none min-w-[180px]"
+          />
+          <datalist id="recipes-patients-list">
+            {patientsList.map((p: any) => (
+              <option key={p.id} value={`${p.user?.firstName || ''} ${p.user?.lastName || ''} (Doc. Identidad: ${p.identificationNumber || ''})`} />
+            ))}
+          </datalist>
         </div>
       </div>
 
@@ -421,9 +444,9 @@ export default function RecipesRepososPage() {
               </div>
 
               <div className="space-y-3 text-xs text-slate-300">
-                <p><strong>Médico:</strong> Dra. Elena Martínez Sola</p>
-                <p><strong>Especialidad:</strong> Cardiología y Medicina Interna</p>
-                <p><strong>Paciente:</strong> {selectedPatient}</p>
+                <p><strong>Médico:</strong> {doctorDisplayName}</p>
+                <p><strong>Especialidad:</strong> {doctorSpecialty}</p>
+                <p><strong>Paciente:</strong> {selectedPatient || 'Sin especificar'}</p>
                 <div className="p-3 bg-slate-950 rounded-lg border border-slate-800 mt-3">
                   <p className="font-bold text-white text-sm">{recipeForm.medicationName} ({recipeForm.dosage})</p>
                   <p className="text-slate-400 mt-1">{recipeForm.frequency} • {recipeForm.duration}</p>

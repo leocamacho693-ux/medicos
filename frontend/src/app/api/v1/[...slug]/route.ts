@@ -93,14 +93,15 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
 
   // Patients: /patients/me
   if (path === 'patients/me') {
-    const targetId = auth?.patientId || 'pat-1';
-    const p = store.patients.find((item) => item.id === targetId) || store.patients[0];
+    const targetId = auth?.patientId;
+    const p = (targetId ? store.patients.find((item) => item.id === targetId) : null) || store.patients[0];
+    if (!p) return jsonErr('Perfil de paciente no encontrado.', 404);
     return jsonOk({
       ...p,
-      medicalRecords: store.medicalRecords,
-      appointments: store.appointments,
-      prescriptions: store.prescriptions,
-      studies: store.studies,
+      medicalRecords: store.medicalRecords.filter((r) => r.patientId === p.id),
+      appointments: store.appointments.filter((a) => a.patientId === p.id),
+      prescriptions: store.prescriptions.filter((pr) => pr.patientId === p.id),
+      studies: store.studies.filter((st) => st.patientId === p.id),
     });
   }
 
@@ -128,13 +129,14 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
 
   // Patients: /patients/:id
   if (slug[0] === 'patients' && slug.length === 2) {
-    const p = store.patients.find((item) => item.id === slug[1]) || store.patients[0];
+    const p = store.patients.find((item) => item.id === slug[1]);
+    if (!p) return jsonErr('Paciente no encontrado.', 404);
     return jsonOk({
       ...p,
-      medicalRecords: store.medicalRecords,
-      appointments: store.appointments,
-      prescriptions: store.prescriptions,
-      studies: store.studies,
+      medicalRecords: store.medicalRecords.filter((r) => r.patientId === p.id),
+      appointments: store.appointments.filter((a) => a.patientId === p.id),
+      prescriptions: store.prescriptions.filter((pr) => pr.patientId === p.id),
+      studies: store.studies.filter((st) => st.patientId === p.id),
     });
   }
 
@@ -151,36 +153,37 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
   if (slug[0] === 'documents' && slug[1] === 'prescriptions' && slug[3] === 'pdf') {
     const p = store.prescriptions.find((it) => it.id === slug[2]) || store.prescriptions[0];
     const buf = generatePrescriptionPdfBuffer({
-      doctorName: `${p.doctor.user.firstName} ${p.doctor.user.lastName}`,
-      specialty: p.doctor.specialty,
-      licenseNumber: p.doctor.licenseNumber,
-      patientName: `${p.patient.user.firstName} ${p.patient.user.lastName}`,
-      patientDocId: p.patient.identificationNumber,
-      code: p.code,
-      verificationHash: p.verificationHash,
-      items: p.items,
-      notes: p.generalNotes,
+      doctorName: p ? `${p.doctor.user.firstName} ${p.doctor.user.lastName}` : 'Dr. Jesús Ovalles',
+      specialty: p?.doctor?.specialty || 'Médico Especialista',
+      licenseNumber: p?.doctor?.licenseNumber || 'MP-78210-JO',
+      patientName: p ? `${p.patient.user.firstName} ${p.patient.user.lastName}` : 'Paciente',
+      patientDocId: p?.patient?.identificationNumber || 'No registrado',
+      code: p?.code || `REC-${new Date().getFullYear()}-0001`,
+      verificationHash: p?.verificationHash || 'VFY-REC-OFICIAL',
+      items: p?.items || [],
+      notes: p?.generalNotes || '',
     });
     return pdfResponse(buf, `recipe-${slug[2]}.pdf`);
   }
 
   if (slug[0] === 'documents' && slug[1] === 'rests' && slug[3] === 'pdf') {
     const r = store.rests.find((it) => it.id === slug[2]) || store.rests[0];
+    const today = new Date().toISOString().slice(0, 10);
     const buf = generateRestPdfBuffer({
-      doctorName: r.doctorName,
-      specialty: r.specialty,
-      licenseNumber: r.licenseNumber,
-      patientName: r.patientName,
-      patientDocId: r.patientDocId,
-      certificateCode: r.certificateCode,
-      daysCount: r.daysCount,
-      startDate: r.startDate,
-      endDate: r.endDate,
-      diagnosis: r.diagnosis,
-      diagnosisCodeICD: r.diagnosisCodeICD,
-      medicalReason: r.medicalReason,
-      workRestrictions: r.workRestrictions,
-      verificationHash: r.verificationHash,
+      doctorName: r?.doctorName || 'Dr. Jesús Ovalles',
+      specialty: r?.specialty || 'Médico Especialista',
+      licenseNumber: r?.licenseNumber || 'MP-78210-JO',
+      patientName: r?.patientName || 'Paciente',
+      patientDocId: r?.patientDocId || 'No registrado',
+      certificateCode: r?.certificateCode || `LIC-${new Date().getFullYear()}-0001`,
+      daysCount: r?.daysCount || 1,
+      startDate: r?.startDate || today,
+      endDate: r?.endDate || today,
+      diagnosis: r?.diagnosis || 'Evaluación clínica',
+      diagnosisCodeICD: r?.diagnosisCodeICD,
+      medicalReason: r?.medicalReason || '',
+      workRestrictions: r?.workRestrictions,
+      verificationHash: r?.verificationHash || 'VFY-LIC-OFICIAL',
     });
     return pdfResponse(buf, `reposo-${slug[2]}.pdf`);
   }
@@ -188,19 +191,19 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
   if (slug[0] === 'documents' && slug[1] === 'reports' && slug[3] === 'pdf') {
     const rep = store.reports.find((it) => it.id === slug[2]) || store.reports[0];
     const buf = generateReportPdfBuffer({
-      doctorName: rep.doctorName,
-      specialty: rep.specialty,
-      licenseNumber: rep.licenseNumber,
-      patientName: rep.patientName,
-      patientDocId: rep.patientDocId,
-      reportCode: rep.reportCode,
-      title: rep.title,
-      clinicalSummary: rep.clinicalSummary,
-      diagnosticDetails: rep.diagnosticDetails,
-      proceduresDone: rep.proceduresDone,
-      prognosis: rep.prognosis,
-      recommendations: rep.recommendations,
-      verificationHash: rep.verificationHash,
+      doctorName: rep?.doctorName || 'Dr. Jesús Ovalles',
+      specialty: rep?.specialty || 'Médico Especialista',
+      licenseNumber: rep?.licenseNumber || 'MP-78210-JO',
+      patientName: rep?.patientName || 'Paciente',
+      patientDocId: rep?.patientDocId || 'No registrado',
+      reportCode: rep?.reportCode || `INF-${new Date().getFullYear()}-0001`,
+      title: rep?.title || 'Informe Clínico Médico',
+      clinicalSummary: rep?.clinicalSummary || '',
+      diagnosticDetails: rep?.diagnosticDetails || '',
+      proceduresDone: rep?.proceduresDone,
+      prognosis: rep?.prognosis,
+      recommendations: rep?.recommendations || '',
+      verificationHash: rep?.verificationHash || 'VFY-INF-OFICIAL',
     });
     return pdfResponse(buf, `informe-${slug[2]}.pdf`);
   }
@@ -216,16 +219,16 @@ export async function GET(req: NextRequest, { params }: RouteContext) {
 
   // Finance
   if (path === 'finance/summary') {
-    const doctorId = auth?.doctorId || 'doc-1';
+    const doctorId = auth?.doctorId || 'doc-3';
     const invoices = store.invoices.filter((i) => i.doctorId === doctorId);
     const totalRevenue = invoices.filter((i) => i.status === 'COMPLETED').reduce((a, b) => a + Number(b.totalAmount), 0);
     const pendingRevenue = invoices.filter((i) => i.status === 'PENDING').reduce((a, b) => a + Number(b.totalAmount), 0);
     return jsonOk({
-      totalRevenue: totalRevenue || 1840.0,
-      pendingRevenue: pendingRevenue || 155.0,
-      completedInvoicesCount: invoices.filter((i) => i.status === 'COMPLETED').length || 12,
-      pendingInvoicesCount: invoices.filter((i) => i.status === 'PENDING').length || 2,
-      totalInvoices: invoices.length || 14,
+      totalRevenue,
+      pendingRevenue,
+      completedInvoicesCount: invoices.filter((i) => i.status === 'COMPLETED').length,
+      pendingInvoicesCount: invoices.filter((i) => i.status === 'PENDING').length,
+      totalInvoices: invoices.length,
       currency: 'USD',
     });
   }
@@ -464,9 +467,10 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   // Patients: /patients/appointments
   if (path === 'patients/appointments') {
     const pat = store.patients.find((p) => p.id === (body.patientId || auth?.patientId)) || store.patients[0];
+    if (!pat) return jsonErr('Primero registre un paciente.', 400);
     const newApp = {
       id: `app-${Date.now()}`,
-      doctorId: body.doctorId || auth?.doctorId || 'doc-1',
+      doctorId: body.doctorId || auth?.doctorId || 'doc-3',
       patientId: pat.id,
       dateTime: body.dateTime || new Date(Date.now() + 86400000).toISOString(),
       durationMinutes: body.durationMinutes || 30,
@@ -474,7 +478,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       type: body.type || 'IN_PERSON',
       reason: body.reason || 'Consulta médica general',
       notes: body.notes || '',
-      doctor: { id: 'doc-1', specialty: 'Cardiología y Medicina Interna', user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' } },
+      doctor: { id: 'doc-3', specialty: 'Médico Especialista', user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' } },
       patient: { id: pat.id, identificationNumber: pat.identificationNumber, user: { firstName: pat.user.firstName, lastName: pat.user.lastName } },
     };
     store.appointments.unshift(newApp);
@@ -485,11 +489,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   if (path === 'consultations') {
     const newRecord = {
       id: `rec-${Date.now()}`,
-      doctorId: auth?.doctorId || 'doc-1',
-      patientId: body.patientId || 'pat-1',
+      doctorId: auth?.doctorId || 'doc-3',
+      patientId: body.patientId || '',
       consultationDate: new Date().toISOString(),
       ...body,
-      doctor: { user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' }, specialty: 'Cardiología y Medicina Interna', licenseNumber: 'MP-84920-CM' },
+      doctor: { user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' }, specialty: 'Médico Especialista', licenseNumber: 'MP-78210-JO' },
     };
     store.medicalRecords.unshift(newRecord);
     return jsonOk(newRecord, 'Consulta e historia médica clínica registrada exitosamente.', 201);
@@ -505,23 +509,23 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
     const newPrescription = {
       id: `presc-${Date.now()}`,
       medicalRecordId: body.medicalRecordId,
-      doctorId: auth?.doctorId || 'doc-1',
-      patientId: pat.id,
+      doctorId: auth?.doctorId || 'doc-3',
+      patientId: pat?.id || body.patientId || '',
       code,
       validUntil: new Date(Date.now() + (body.validityDays || 30) * 86400000).toISOString(),
       verificationHash,
-      generalNotes: body.generalNotes || 'Tomar los medicamentos según la indicación estricta.',
+      generalNotes: body.generalNotes || '',
       items: body.items || [],
       doctor: {
         user: { firstName: docUser.firstName, lastName: docUser.lastName },
         specialty: docUser.doctorProfile?.specialty || 'Médico Especialista',
-        licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-84920-CM',
+        licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-78210-JO',
         phone: docUser.doctorProfile?.phone || '',
       },
       patient: {
-        user: { firstName: pat.user.firstName, lastName: pat.user.lastName },
-        identificationNumber: pat.identificationNumber,
-        bloodType: pat.bloodType,
+        user: { firstName: pat?.user?.firstName || 'Paciente', lastName: pat?.user?.lastName || '' },
+        identificationNumber: pat?.identificationNumber || 'No registrado',
+        bloodType: pat?.bloodType || '',
       },
       createdAt: new Date().toISOString(),
     };
@@ -532,7 +536,7 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   // Documents: Medical Rests
   if (path === 'documents/rests') {
     const start = new Date(body.startDate || Date.now());
-    const daysCount = Number(body.daysCount) || 3;
+    const daysCount = Number(body.daysCount) || 1;
     const end = new Date(start.getTime() + Math.max(0, daysCount - 1) * 86400000);
     const certificateCode = `LIC-${new Date().getFullYear()}-${Math.floor(10000 + Math.random() * 90000)}`;
     const verificationHash = `VFY-LIC-${Math.random().toString(16).slice(2, 10).toUpperCase()}`;
@@ -541,22 +545,22 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
 
     const rest = {
       id: `rest-${Date.now()}`,
-      doctorId: auth?.doctorId || 'doc-1',
-      patientId: pat.id,
+      doctorId: auth?.doctorId || 'doc-3',
+      patientId: pat?.id || body.patientId || '',
       certificateCode,
       startDate: start.toISOString().slice(0, 10),
       endDate: end.toISOString().slice(0, 10),
       daysCount,
-      diagnosis: body.diagnosis || 'Cuadro clínico en evaluación',
+      diagnosis: body.diagnosis || '',
       diagnosisCodeICD: body.diagnosisCodeICD,
-      medicalReason: body.medicalReason || 'Reposo médico indicado para recuperación.',
+      medicalReason: body.medicalReason || '',
       workRestrictions: body.workRestrictions || '',
       verificationHash,
       doctorName: `${docUser.firstName} ${docUser.lastName}`,
       specialty: docUser.doctorProfile?.specialty || 'Médico Especialista',
-      licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-84920-CM',
-      patientName: `${pat.user.firstName} ${pat.user.lastName}`,
-      patientDocId: pat.identificationNumber,
+      licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-78210-JO',
+      patientName: pat ? `${pat.user.firstName} ${pat.user.lastName}` : 'Paciente',
+      patientDocId: pat?.identificationNumber || 'No registrado',
     };
     store.rests.unshift(rest);
     return jsonOk(rest, 'Certificado de reposo emitido.', 201);
@@ -571,8 +575,8 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
 
     const report = {
       id: `rep-${Date.now()}`,
-      doctorId: auth?.doctorId || 'doc-1',
-      patientId: pat.id,
+      doctorId: auth?.doctorId || 'doc-3',
+      patientId: pat?.id || body.patientId || '',
       reportCode,
       title: body.title || 'Informe Médico Clínico',
       clinicalSummary: body.clinicalSummary || '',
@@ -583,9 +587,9 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
       verificationHash,
       doctorName: `${docUser.firstName} ${docUser.lastName}`,
       specialty: docUser.doctorProfile?.specialty || 'Médico Especialista',
-      licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-84920-CM',
-      patientName: `${pat.user.firstName} ${pat.user.lastName}`,
-      patientDocId: pat.identificationNumber,
+      licenseNumber: docUser.doctorProfile?.licenseNumber || 'MP-78210-JO',
+      patientName: pat ? `${pat.user.firstName} ${pat.user.lastName}` : 'Paciente',
+      patientDocId: pat?.identificationNumber || 'No registrado',
     };
     store.reports.unshift(report);
     return jsonOk(report, 'Informe clínico oficial registrado.', 201);
@@ -607,11 +611,11 @@ export async function POST(req: NextRequest, { params }: RouteContext) {
   if (path === 'surgeries') {
     const newSurgery = {
       id: `surg-${Date.now()}`,
-      patientId: body.patientId || 'pat-1',
-      patientName: body.patientName || 'Paciente Quirúrgico',
-      identificationNumber: body.identificationNumber || '34.890.120',
-      doctorId: auth?.doctorId || 'doc-1',
-      doctorName: 'Dra. Elena Martínez Sola',
+      patientId: body.patientId || '',
+      patientName: body.patientName || '',
+      identificationNumber: body.identificationNumber || '',
+      doctorId: auth?.doctorId || 'doc-3',
+      doctorName: 'Dr. Jesús Ovalles',
       procedureName: body.procedureName || 'Procedimiento Quirúrgico',
       operatingRoom: body.operatingRoom || 'Quirófano Central 1',
       dateTime: body.dateTime || new Date(Date.now() + 86400000 * 2).toISOString(),

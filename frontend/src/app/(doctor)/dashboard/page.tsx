@@ -25,24 +25,29 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
 import { useAppointments, useCreateAppointment, useUpdateAppointmentStatus } from '@/hooks/useAppointments';
+import { usePatients } from '@/hooks/usePatients';
+import { useAuthStore } from '@/store/authStore';
 import { formatTime, formatDateTime, formatCurrency, translateAppointmentStatus } from '@/lib/utils';
 import { api } from '@/lib/api';
 
 export default function DoctorDashboard() {
+  const { user } = useAuthStore();
   const { data: appointments, isLoading, refetch } = useAppointments();
+  const { data: patientsData } = usePatients();
+  const patientsList = patientsData?.patients || [];
   const createAppointment = useCreateAppointment();
   const updateStatusMutation = useUpdateAppointmentStatus();
 
   // Add Appointment Modal State
   const [isAddAppointmentOpen, setIsAddAppointmentOpen] = useState(false);
-  const [patientId, setPatientId] = useState('pat-1');
+  const [patientId, setPatientId] = useState('');
   const [dateTime, setDateTime] = useState(() => {
     const d = new Date();
     d.setHours(d.getHours() + 1, 0, 0, 0);
     return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   });
   const [type, setType] = useState<'IN_PERSON' | 'TELEMEDICINE'>('IN_PERSON');
-  const [reason, setReason] = useState('Control médico general y revisión clínica');
+  const [reason, setReason] = useState('');
   const [durationMinutes, setDurationMinutes] = useState(30);
   const [notes, setNotes] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,11 +66,17 @@ export default function DoctorDashboard() {
       return;
     }
 
+    const targetPatientId = patientId || patientsList[0]?.id;
+    if (!targetPatientId) {
+      setModalError('Primero registre un paciente en la sección de Pacientes.');
+      return;
+    }
+
     try {
       setIsSubmitting(true);
       await createAppointment.mutateAsync({
-        doctorId: 'doc-1',
-        patientId,
+        doctorId: user?.doctorId || user?.doctorProfile?.id || 'doc-3',
+        patientId: targetPatientId,
         dateTime: new Date(dateTime).toISOString(),
         type,
         reason,
@@ -433,12 +444,19 @@ export default function DoctorDashboard() {
                   Paciente a Consultar
                 </label>
                 <select
-                  value={patientId}
+                  value={patientId || patientsList[0]?.id || ''}
                   onChange={(e) => setPatientId(e.target.value)}
                   className="w-full h-10 px-3 rounded-md bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs focus:ring-2 focus:ring-emerald-500"
                 >
-                  <option value="pat-1">Carlos Gómez Herrera (Doc. Identidad: 34.890.120)</option>
-                  <option value="pat-2">Sofía Rodríguez Paz (Doc. Identidad: 40.231.554)</option>
+                  {patientsList.length === 0 ? (
+                    <option value="">No hay pacientes registrados aún</option>
+                  ) : (
+                    patientsList.map((p: any) => (
+                      <option key={p.id} value={p.id}>
+                        {p.user?.firstName} {p.user?.lastName} (Doc. Identidad: {p.identificationNumber})
+                      </option>
+                    ))
+                  )}
                 </select>
               </div>
 
@@ -494,7 +512,7 @@ export default function DoctorDashboard() {
                   </label>
                   <Input
                     disabled
-                    value="Dra. Elena Martínez Sola"
+                    value={user ? `${user.firstName} ${user.lastName}` : 'Dr. Jesús Ovalles'}
                     className="h-10 bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs"
                   />
                 </div>

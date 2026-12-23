@@ -27,8 +27,8 @@ export default function DoctorLoginPage() {
   const router = useRouter();
   const { login } = useAuthStore();
 
-  const [email, setEmail] = useState('doctor.martinez@mediconnect.com');
-  const [password, setPassword] = useState('Password123!');
+  const [email, setEmail] = useState('jesus.ovalles@medicoaldia.com');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export default function DoctorLoginPage() {
   };
 
   const fillDoctorDemo = () => {
-    setEmail('doctor.martinez@mediconnect.com');
+    setEmail('jesus.ovalles@medicoaldia.com');
     setPassword('Password123!');
   };
 
@@ -77,10 +77,10 @@ export default function DoctorLoginPage() {
           </p>
         </div>
 
-        {/* Botón de Acceso Rápido Demo Médico */}
+        {/* Botón de Acceso Rápido Médico */}
         <div className="mb-4 bg-slate-900 border border-sky-900/60 rounded-xl p-3 text-center">
           <p className="text-[11px] text-slate-400 font-medium mb-2">
-            ⚡ Acceso Rápido para Especialistas (Cuenta de Demostración):
+            ⚡ Acceso del Consultorio:
           </p>
           <button
             type="button"
@@ -88,7 +88,7 @@ export default function DoctorLoginPage() {
             className="w-full py-2 bg-sky-600 hover:bg-sky-500 text-white rounded-lg text-xs font-bold transition flex items-center justify-center space-x-2"
           >
             <Stethoscope className="w-4 h-4" />
-            <span>Usar cuenta: Dra. Elena Martínez Sola</span>
+            <span>Ingresar como: Dr. Jesús Ovalles</span>
           </button>
         </div>
 

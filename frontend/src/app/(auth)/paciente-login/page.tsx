@@ -27,8 +27,8 @@ export default function PacienteLoginPage() {
   const router = useRouter();
   const { login } = useAuthStore();
 
-  const [email, setEmail] = useState('carlos.gomez@gmail.com');
-  const [password, setPassword] = useState('Password123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -48,11 +48,6 @@ export default function PacienteLoginPage() {
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const fillPatientDemo = () => {
-    setEmail('carlos.gomez@gmail.com');
-    setPassword('Password123!');
   };
 
   return (
@@ -76,24 +71,6 @@ export default function PacienteLoginPage() {
           <p className="text-slate-400 text-sm mt-2">
             Acceso seguro para apartar citas, registrar pagos y consultar sus recetas.
           </p>
-        </div>
-
-        {/* Quick Demo Button */}
-        <div className="mb-4 bg-slate-900/90 border border-slate-800 rounded-xl p-3 shadow-md">
-          <p className="text-xs text-slate-400 mb-2 font-medium flex items-center justify-between">
-            <span>⚡ Acceso Rápido de Prueba:</span>
-            <span className="text-[10px] text-teal-400 bg-teal-950/60 px-2 py-0.5 rounded border border-teal-800/40">Demo</span>
-          </p>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={fillPatientDemo}
-            className="w-full text-xs border-teal-800/50 hover:bg-teal-950/50 text-teal-300 font-medium flex items-center justify-center space-x-2"
-          >
-            <UserCheck className="w-3.5 h-3.5 text-teal-400" />
-            <span>Cargar Cuenta Paciente: Carlos Gómez</span>
-          </Button>
         </div>
 
         {/* Login Card */}

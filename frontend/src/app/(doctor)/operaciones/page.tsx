@@ -41,40 +41,7 @@ interface Surgery {
 }
 
 export default function OperacionesPage() {
-  const [surgeries, setSurgeries] = useState<Surgery[]>([
-    {
-      id: 'surg-1',
-      patientId: 'pat-1',
-      patientName: 'Carlos Gómez Herrera',
-      identificationNumber: '34.890.120',
-      doctorId: 'doc-2',
-      doctorName: 'Dr. Alejandro Vargas Mendoza',
-      procedureName: 'Artroscopia Terapéutica de Rodilla Derecha',
-      operatingRoom: 'Quirófano 2 - Cirugía Traumatológica',
-      dateTime: new Date(Date.now() + 86400000 * 2).toISOString(),
-      durationEstimatedMinutes: 90,
-      anesthesiaType: 'Raquídea + Sedación',
-      status: 'PROGRAMADA',
-      preOpInstructions: 'Ayuno absoluto de 8 horas. Presentar coagulograma y riesgo quirúrgico cardiológico.',
-      surgicalNotes: 'Reconstrucción meniscal interna por microincisión.',
-    },
-    {
-      id: 'surg-2',
-      patientId: 'pat-2',
-      patientName: 'Sofía Rodríguez Paz',
-      identificationNumber: '40.231.554',
-      doctorId: 'doc-1',
-      doctorName: 'Dra. Elena Martínez Sola',
-      procedureName: 'Cateterismo Cardíaco Diagnóstico',
-      operatingRoom: 'Sala de Hemodinamia Central',
-      dateTime: new Date(Date.now() + 86400000 * 4).toISOString(),
-      durationEstimatedMinutes: 60,
-      anesthesiaType: 'Local con Sedación Asistida',
-      status: 'PROGRAMADA',
-      preOpInstructions: 'Suspender antiagregantes 48hs previas. Canalización vía periférica izquierda.',
-      surgicalNotes: 'Coronariografía con abordaje radial derecho.',
-    },
-  ]);
+  const [surgeries, setSurgeries] = useState<Surgery[]>([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -84,14 +51,14 @@ export default function OperacionesPage() {
 
   // Form State
   const [newSurgery, setNewSurgery] = useState({
-    patientName: 'Carlos Gómez Herrera',
-    identificationNumber: '34.890.120',
+    patientName: '',
+    identificationNumber: '',
     procedureName: '',
     operatingRoom: 'Quirófano 1 - Cirugía General',
-    dateTime: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 16),
+    dateTime: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
     durationEstimatedMinutes: 60,
     anesthesiaType: 'General Inhalatoria',
-    preOpInstructions: 'Ayuno mínimo de 8 horas. Presentar analítica completa preoperatoria.',
+    preOpInstructions: '',
     surgicalNotes: '',
   });
 
@@ -123,8 +90,8 @@ export default function OperacionesPage() {
         const fakeSurgery: Surgery = {
           id: `surg-${Date.now()}`,
           patientId: 'pat-1',
-          doctorName: 'Dra. Elena Martínez Sola',
-          doctorId: 'doc-1',
+          doctorName: 'Dr. Jesús Ovalles',
+          doctorId: 'doc-3',
           status: 'PROGRAMADA',
           ...newSurgery,
         };
@@ -132,14 +99,14 @@ export default function OperacionesPage() {
       }
       setIsModalOpen(false);
       setNewSurgery({
-        patientName: 'Carlos Gómez Herrera',
-        identificationNumber: '34.890.120',
+        patientName: '',
+        identificationNumber: '',
         procedureName: '',
         operatingRoom: 'Quirófano 1 - Cirugía General',
-        dateTime: new Date(Date.now() + 86400000 * 3).toISOString().slice(0, 16),
+        dateTime: new Date(Date.now() + 86400000).toISOString().slice(0, 16),
         durationEstimatedMinutes: 60,
         anesthesiaType: 'General Inhalatoria',
-        preOpInstructions: 'Ayuno mínimo de 8 horas. Presentar analítica completa preoperatoria.',
+        preOpInstructions: '',
         surgicalNotes: '',
       });
     } catch {

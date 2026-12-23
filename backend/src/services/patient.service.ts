@@ -410,13 +410,13 @@ export class PatientService {
         meetingUrl: data.type === 'TELEMEDICINE' ? `https://meet.mediconnect.com/room/${data.doctorId.slice(0, 6)}` : null,
         doctor: {
           id: data.doctorId,
-          specialty: 'Medicina Especializada',
-          user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' },
+          specialty: 'Médico Especialista',
+          user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' },
         },
         patient: {
           id: data.patientId,
-          identificationNumber: '34.890.120',
-          user: { firstName: 'Carlos', lastName: 'Gómez Herrera' },
+          identificationNumber: '',
+          user: { firstName: 'Paciente', lastName: '' },
         },
       };
       mockAppointments.unshift(newApp);
@@ -427,14 +427,14 @@ export class PatientService {
         patientId: data.patientId,
         doctorId: data.doctorId,
         appointmentId: newApp.id,
-        subtotal: 75.0,
+        subtotal: 80.0,
         tax: 0.0,
-        totalAmount: 75.0,
+        totalAmount: 80.0,
         currency: 'USD',
         status: 'PENDING',
         concept: `Cita Médica: ${data.reason}`,
-        patient: { user: { firstName: 'Carlos', lastName: 'Gómez Herrera' } },
-        doctor: { user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' } },
+        patient: { user: { firstName: 'Paciente', lastName: '' } },
+        doctor: { user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' } },
         createdAt: new Date(),
       });
 

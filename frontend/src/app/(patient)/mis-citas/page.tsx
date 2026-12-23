@@ -27,10 +27,8 @@ export default function MisCitasPage() {
   const { data: doctorsData } = useQuery({
     queryKey: ['available-doctors'],
     queryFn: async () => {
-      // In production or demo, we can fetch active doctors
       return [
-        { id: 'doctor-1', name: 'Dra. Elena Martínez Sola', specialty: 'Cardiología y Medicina Interna', fee: '$75.00' },
-        { id: 'doctor-2', name: 'Dr. Alejandro Vargas Mendoza', specialty: 'Traumatología y Ortopedia', fee: '$80.00' },
+        { id: 'doc-3', name: 'Dr. Jesús Ovalles', specialty: 'Médico Especialista', fee: '$80.00' },
       ];
     },
   });
@@ -46,7 +44,7 @@ export default function MisCitasPage() {
 
     try {
       // Find doctor id or fallback
-      const targetDocId = doctorId || 'doctor-1';
+      const targetDocId = doctorId || 'doc-3';
       // In demo with seed database, we can also use direct appointment booking
       await createAppointment.mutateAsync({
         doctorId: targetDocId,

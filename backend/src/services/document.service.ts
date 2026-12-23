@@ -63,16 +63,16 @@ export class DocumentService {
         generalNotes: data.generalNotes || 'Tomar los medicamentos según la indicación estricta.',
         items: data.items,
         doctor: {
-          user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' },
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
-          phone: '+54 11 4982-9901',
-          digitalSealHash: 'SHA256:7e88a09b3fc019e09d1fa830e3bb4',
+          user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' },
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
+          phone: '+54 11 5566-7788',
+          digitalSealHash: 'SHA256:8899fa00bc1928ef9021',
         },
         patient: {
-          user: { firstName: 'Carlos', lastName: 'Gómez Herrera' },
-          identificationNumber: '34.890.120',
-          bloodType: 'O+',
+          user: { firstName: 'Paciente', lastName: '' },
+          identificationNumber: 'No registrado',
+          bloodType: '',
         },
         createdAt: new Date(),
       };
@@ -182,13 +182,13 @@ export class DocumentService {
         workRestrictions: data.workRestrictions,
         verificationHash,
         doctor: {
-          user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' },
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
+          user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' },
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
         },
         patient: {
-          user: { firstName: 'Carlos', lastName: 'Gómez Herrera' },
-          identificationNumber: '34.890.120',
+          user: { firstName: 'Paciente', lastName: '' },
+          identificationNumber: 'No registrado',
         },
       };
     }
@@ -219,18 +219,18 @@ export class DocumentService {
     if (!isDatabaseConnected) {
       return ClinicalPdfService.generateMedicalRest({
         doctor: {
-          fullName: 'Dra. Elena Martínez Sola',
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
-          phone: '+54 11 4982-9901',
-          digitalSealHash: 'SHA256:7e88a09b3fc019e09d1fa830e3bb4',
+          fullName: 'Dr. Jesús Ovalles',
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
+          phone: '+54 11 5566-7788',
+          digitalSealHash: 'SHA256:8899fa00bc1928ef9021',
         },
         patient: {
-          fullName: 'Carlos Gómez Herrera',
-          identificationNumber: '34.890.120',
-          dateOfBirth: new Date('1988-06-14'),
-          gender: 'Masculino',
-          bloodType: 'O+',
+          fullName: 'Paciente',
+          identificationNumber: 'No registrado',
+          dateOfBirth: new Date('1990-01-01'),
+          gender: 'No especificado',
+          bloodType: '',
         },
         certificateCode: 'LIC-2026-98124',
         startDate: new Date(),
@@ -299,13 +299,13 @@ export class DocumentService {
         recommendations: data.recommendations,
         verificationHash,
         doctor: {
-          user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' },
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
+          user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' },
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
         },
         patient: {
-          user: { firstName: 'Carlos', lastName: 'Gómez Herrera' },
-          identificationNumber: '34.890.120',
+          user: { firstName: 'Paciente', lastName: '' },
+          identificationNumber: 'No registrado',
         },
       };
     }
@@ -335,18 +335,18 @@ export class DocumentService {
     if (!isDatabaseConnected) {
       return ClinicalPdfService.generateMedicalReport({
         doctor: {
-          fullName: 'Dra. Elena Martínez Sola',
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
-          phone: '+54 11 4982-9901',
-          digitalSealHash: 'SHA256:7e88a09b3fc019e09d1fa830e3bb4',
+          fullName: 'Dr. Jesús Ovalles',
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
+          phone: '+54 11 5566-7788',
+          digitalSealHash: 'SHA256:8899fa00bc1928ef9021',
         },
         patient: {
-          fullName: 'Carlos Gómez Herrera',
-          identificationNumber: '34.890.120',
-          dateOfBirth: new Date('1988-06-14'),
-          gender: 'Masculino',
-          bloodType: 'O+',
+          fullName: 'Paciente',
+          identificationNumber: 'No registrado',
+          dateOfBirth: new Date('1990-01-01'),
+          gender: 'No especificado',
+          bloodType: '',
         },
         reportCode: 'INF-2026-78401',
         title: 'Informe Médico de Evaluación Cardiovascular',
@@ -390,9 +390,9 @@ export class DocumentService {
         type: 'RÉCIPE MÉDICO OFICIAL',
         code: 'REC-2026-00491',
         issuedAt: new Date(),
-        doctor: 'Dra. Elena Martínez Sola',
-        license: 'MP-84920-CM',
-        patient: 'Carlos Gómez Herrera',
+        doctor: 'Dr. Jesús Ovalles',
+        license: 'MP-78210-JO',
+        patient: 'Paciente',
         status: 'VÁLIDO Y AUTÉNTICO EN EL SISTEMA DE SALUD',
       };
     }

@@ -23,12 +23,12 @@ export class ConsultationService {
         consultationDate: new Date(),
         ...data,
         doctor: {
-          user: { firstName: 'Dra. Elena', lastName: 'Martínez Sola' },
-          specialty: 'Cardiología y Medicina Interna',
-          licenseNumber: 'MP-84920-CM',
+          user: { firstName: 'Dr. Jesús', lastName: 'Ovalles' },
+          specialty: 'Médico Especialista',
+          licenseNumber: 'MP-78210-JO',
         },
         patient: {
-          user: { firstName: 'Carlos', lastName: 'Gómez Herrera' },
+          user: { firstName: 'Paciente', lastName: 'Registrado' },
         },
         prescriptions: [],
         medicalRests: [],

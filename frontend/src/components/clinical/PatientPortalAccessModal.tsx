@@ -67,7 +67,7 @@ export function PatientPortalAccessModal({
 
   const phoneClean = (patient.phone || '').replace(/\D/g, '');
 
-  const whatsAppMessage = `Hola ${patient.user?.firstName || 'Estimado/a'}, le escribe la Dra. Elena Martínez Sola desde el consultorio Médico al Día.\n\nLe comparto su enlace de acceso directo para ingresar a su Portal del Paciente:\n👉 ${accessUrl}\n\nDesde su portal podrá consultar:\n• Sus récipes médicos y reposos oficiales con firma digital\n• Sus citas programadas y sala de espera\n• Sus estudios de Rayos X y Tomografías\n• Registrar pagos de consultas\n\nSu Documento de Identidad registrado es: ${patient.identificationNumber}\n\nQuedamos a su disposición.`;
+  const whatsAppMessage = `Hola ${patient.user?.firstName || 'Estimado/a'}, le escribe el Dr. Jesús Ovalles desde el consultorio Médico al Día.\n\nLe comparto su enlace de acceso directo para ingresar a su Portal del Paciente:\n👉 ${accessUrl}\n\nDesde su portal podrá consultar:\n• Sus récipes médicos y reposos oficiales con firma digital\n• Sus citas programadas y sala de espera\n• Sus estudios de Rayos X y Tomografías\n• Registrar pagos de consultas\n\nSu Documento de Identidad registrado es: ${patient.identificationNumber}\n\nQuedamos a su disposición.`;
 
   const handleOpenWhatsApp = () => {
     const url = `https://wa.me/${phoneClean}?text=${encodeURIComponent(whatsAppMessage)}`;
