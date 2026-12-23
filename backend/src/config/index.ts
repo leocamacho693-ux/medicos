@@ -97,3 +97,11 @@ export function checkDatabaseConnection(): Promise<boolean> {
 
 // Initial check on load (awaitable in serverless cold starts)
 export const dbCheckPromise = checkDatabaseConnection();
+
+export async function ensureDatabaseConnection(): Promise<boolean> {
+  if (isDatabaseConnected) return true;
+  const dbUrl = process.env.DATABASE_URL || '';
+  const isLocalDb = !dbUrl || dbUrl.includes('localhost') || dbUrl.includes('127.0.0.1');
+  if (isVercel && isLocalDb) return false;
+  return checkDatabaseConnection();
+}

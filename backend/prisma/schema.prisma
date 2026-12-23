@@ -114,6 +114,10 @@ model PatientProfile {
   allergies            String?
   chronicConditions    String?
   currentMedications   String?
+  medicalCenter        String?          @default("Hospital Universitario San Lucas")
+  consultorioRoom      String?          @default("Consultorio General")
+  treatmentStatus      String?          @default("ACTIVE")
+  treatmentNotes       String?
 
   appointments         Appointment[]
   medicalRecords       MedicalRecord[]

@@ -38,9 +38,15 @@ export class PatientService {
       const skip = (page - 1) * limit;
       const whereClause: any = {};
 
+      if (medicalCenter && medicalCenter !== 'ALL') {
+        whereClause.medicalCenter = { equals: medicalCenter, mode: 'insensitive' };
+      }
+
       if (search) {
         whereClause.OR = [
           { identificationNumber: { contains: search, mode: 'insensitive' } },
+          { medicalCenter: { contains: search, mode: 'insensitive' } },
+          { consultorioRoom: { contains: search, mode: 'insensitive' } },
           { user: { firstName: { contains: search, mode: 'insensitive' } } },
           { user: { lastName: { contains: search, mode: 'insensitive' } } },
           { user: { email: { contains: search, mode: 'insensitive' } } },
@@ -258,8 +264,65 @@ export class PatientService {
       },
     };
 
-    mockPatients.unshift(newPatient);
-    return newPatient;
+    if (!isDatabaseConnected) {
+      mockPatients.unshift(newPatient);
+      return newPatient;
+    }
+
+    const email =
+      data.email ||
+      `${data.firstName.toLowerCase().replace(/\s+/g, '.')}.${Date.now().toString().slice(-4)}@paciente.medicoaldia.com`;
+    const bcrypt = await import('bcryptjs');
+    const passwordHash = await bcrypt.hash('Password123!', 10);
+
+    const created = await prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email,
+          passwordHash,
+          firstName: data.firstName,
+          lastName: data.lastName,
+          role: 'PATIENT',
+        },
+      });
+
+      return tx.patientProfile.create({
+        data: {
+          userId: user.id,
+          identificationNumber: newPatient.identificationNumber,
+          dateOfBirth: newPatient.dateOfBirth,
+          gender: newPatient.gender,
+          bloodType: newPatient.bloodType,
+          phone: newPatient.phone,
+          allergies: newPatient.allergies,
+          chronicConditions: newPatient.chronicConditions,
+          medicalCenter: newPatient.medicalCenter,
+          consultorioRoom: newPatient.consultorioRoom,
+          treatmentStatus: newPatient.treatmentStatus,
+          treatmentNotes: newPatient.treatmentNotes,
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              firstName: true,
+              lastName: true,
+              email: true,
+              avatarUrl: true,
+            },
+          },
+          _count: {
+            select: {
+              appointments: true,
+              medicalRecords: true,
+              studies: true,
+            },
+          },
+        },
+      });
+    });
+
+    return created;
   }
 
   public static async getMedicalCenters(): Promise<string[]> {
@@ -269,6 +332,18 @@ export class PatientService {
       'Centro Médico Santa Fe',
       'Clínica Sanitas del Valle',
     ];
+    if (isDatabaseConnected) {
+      try {
+        const dbPatients = await prisma.patientProfile.findMany({
+          select: { medicalCenter: true },
+          distinct: ['medicalCenter'],
+        });
+        const fromDb = dbPatients.map((p) => p.medicalCenter).filter((c): c is string => Boolean(c));
+        return Array.from(new Set([...defaultCenters, ...fromDb]));
+      } catch {
+        // fallback below
+      }
+    }
     const fromPatients = mockPatients
       .map((p: any) => p.medicalCenter)
       .filter((c: string) => Boolean(c));

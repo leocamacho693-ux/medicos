@@ -71,6 +71,40 @@ async function main() {
     include: { doctorProfile: true }
   });
 
+  await prisma.user.create({
+    data: {
+      email: 'jesus.ovalles@medicoaldia.com',
+      passwordHash: defaultPassword,
+      firstName: 'Dr. Jesús',
+      lastName: 'Ovalles',
+      role: Role.DOCTOR,
+      avatarUrl: '',
+      doctorProfile: {
+        create: {
+          licenseNumber: 'MP-78210-JO',
+          specialty: 'Médico Especialista',
+          phone: '+54 11 5566-7788',
+          bio: 'Médico especialista en atención integral, telemedicina y control de pacientes.',
+          consultationFee: 80.00,
+          signatureUrl: '/signatures/doctor-ovalles.png',
+          stampUrl: '/stamps/doctor-ovalles.png',
+          digitalSealHash: 'SHA256:8899fa00bc1928ef9021'
+        }
+      }
+    }
+  });
+
+  await prisma.user.create({
+    data: {
+      email: 'admin@medicoaldia.com',
+      passwordHash: defaultPassword,
+      firstName: 'Super',
+      lastName: 'Administrador',
+      role: Role.ADMIN,
+      avatarUrl: '',
+    }
+  });
+
   // 2. Create Patient Users & Profiles
   const patientUser1 = await prisma.user.create({
     data: {
